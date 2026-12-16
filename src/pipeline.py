@@ -10,6 +10,7 @@ def main():
     args = parser.parse_args()
     print("Loading analysis dependencies", flush=True)
     import pandas as pd
+    from src.crossval import run_crossval
     from src.download import ROOT, verified_archive
     from src.eda import load_measurements, run_eda
     from src.evaluate import run_evaluation
@@ -25,6 +26,8 @@ def main():
     data = load_measurements(ROOT / "data/processed/weathering.db")
     eligibility = pd.read_csv(ROOT / "reports/eligibility.csv", keep_default_na=False)
     run_evaluation(data, eligibility, ROOT / "reports")
+    print("Cross-validating across all exposure levels", flush=True)
+    run_crossval(data, eligibility, ROOT / "reports")
     write_results()
     if not args.skip_notebook:
         print("Executing EDA notebook", flush=True)

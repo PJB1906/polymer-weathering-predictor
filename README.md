@@ -92,6 +92,15 @@ and extrapolation tests 1008 and 1176 h (only 3 readings). Fitting and all learn
 scaling use only the corresponding training subset. The two protocols use different
 fits; their holdouts are not a single untouched test set.
 
+Because each of those protocols rests on one or two held-out levels, `src/crossval.py`
+also repeats the test across every usable level. **Leave one level out** holds out each
+interior level once, and **forward chaining** predicts each level from all lower levels.
+Both are compared with a **constant baseline** (the training mean, which ignores dose).
+Skill = 1 − MAE(model)/MAE(baseline) shows whether a ±10% hit reflects learned dose
+dependence. For PET film chain scission and backsheet hydrolysis, the baseline alone
+reaches 100% within ±10%, so those scores are not evidence of predictive skill.
+See the cross-validation section of [RESULTS.md](reports/RESULTS.md).
+
 The app loads the saved interpolation-trained estimator unchanged, preserving that
 model's test holdout. It displays both protocols, sample counts, MAE, RMSE, relative
 denominators and the measured-data plot. Near-zero test values are excluded only from
@@ -117,6 +126,7 @@ the held-out scores of the selected model. A near-zero prediction also shows the
 # Individual subsequent stages
 .\.venv\Scripts\python -m src.eda
 .\.venv\Scripts\python -m src.evaluate
+.\.venv\Scripts\python -m src.crossval
 .\.venv\Scripts\python -m src.reporting
 .\.venv\Scripts\python scripts/make_notebook.py --execute
 ```
@@ -130,6 +140,7 @@ the held-out scores of the selected model. A near-zero prediction also shows the
 | `reports/cleaning_counts.csv`, `duplicate_log.csv`, `missing_measurements.csv` | Cleaning audit |
 | `reports/eda_summary.csv`, `eligibility.csv`, `replicate_groups.csv`, `outliers.csv` | Descriptive evidence and eligibility |
 | `reports/metrics.csv`, `test_predictions.csv`, `split_assignments.csv` | Every benchmark, test prediction and split role |
+| `reports/cv_metrics.csv`, `cv_folds.csv`, `cv_predictions.csv` | Whole-level cross-validation, baseline and skill |
 | `reports/models/` | Locally generated estimators and catalog; ignored by Git and rebuilt by pipeline |
 | [Model specifications](reports/MODELS.md) | Hyperparameters fixed before tests |
 | [Decisions](reports/DECISIONS.md) | Assumptions and phase decisions |

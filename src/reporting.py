@@ -48,6 +48,64 @@ def split_summary(assignments: pd.DataFrame) -> pd.DataFrame:
     return frame.drop_duplicates().reset_index(drop=True)
 
 
+SCHEME_LABELS = {"leave_one_level_out": "Leave one level out", "forward_chaining": "Forward chaining"}
+
+
+def crossval_sections(directory: Path) -> list[str]:
+    """Report repeated whole-level cross-validation, judged against the constant baseline."""
+    path = directory / "cv_metrics.csv"
+    if not path.is_file():
+        return ["## Cross-validation across all exposure levels",
+                "Not available: run `python -m src.crossval` (included in the pipeline)."]
+    cv = pd.read_csv(path)
+    folds = pd.read_csv(directory / "cv_folds.csv", keep_default_na=False)
+    sections = [
+        "## Cross-validation across all exposure levels",
+        "The two protocols above each rest on one or two held-out levels. This section repeats "
+        "the test across every usable level, with all hyperparameters unchanged:",
+        "- **Leave one level out** holds out each interior level once and trains on all others "
+        "(interpolation).\n- **Forward chaining** trains on every level below a test level and "
+        "predicts that level (one-step-ahead extrapolation), starting from three training levels.",
+        "A **constant baseline** predicts the training mean and ignores dose. **Skill** is "
+        "`1 - MAE(model) / MAE(baseline)` on the same readings: above 0 means the model beats "
+        "the baseline, 0 means no better, below 0 means worse. Results are pooled over folds. "
+        "No scheme or skill value selects a model, and the app default stays linear. "
+        "Every fold and prediction is in `cv_folds.csv` and `cv_predictions.csv`.",
+    ]
+    baseline = cv[cv["model"] == "constant_baseline"]
+    trivial = baseline[baseline["share_within_10pct"] >= 0.8]
+    sections.append(
+        "**Baseline check.** Where the dose-blind baseline already reaches ≥80% within ±10%, a "
+        "±10% score says nothing about dose dependence; judge those cohorts by skill and MAE instead. "
+        "Affected: " + (", ".join(
+            f"{r.material} {r.property} ({SCHEME_LABELS[r.scheme].lower()}, {fmt(r.share_within_10pct, percent=True)})"
+            for r in trivial.itertuples()) or "none") + "."
+    )
+    for scheme in ("leave_one_level_out", "forward_chaining"):
+        subset = cv[cv["scheme"] == scheme].copy()
+        view = pd.DataFrame({
+            "Material": subset["material"], "Property": subset["property"], "Model": subset["model"],
+            "Folds": subset["n_folds"].astype(str) + (subset["n_failed_folds"].gt(0).map(
+                {True: " (", False: ""}) + subset["n_failed_folds"].where(
+                subset["n_failed_folds"].gt(0), "").astype(str) + subset["n_failed_folds"].gt(0).map(
+                {True: " failed)", False: ""})),
+            "Test levels": subset["test_levels"],
+            "n test": subset["n_test"],
+            "Within ±10%": subset["share_within_10pct"].map(lambda x: fmt(x, percent=True)),
+            "MAE": subset["mae"].map(fmt), "RMSE": subset["rmse"].map(fmt),
+            "Skill vs baseline": subset["mae_skill_vs_baseline"].map(lambda x: "n/a" if pd.isna(x) else f"{x:+.2f}"),
+        })
+        sections.extend([f"### {SCHEME_LABELS[scheme]}", table(view)])
+    warned = folds[folds["fit_warnings"].astype(str).str.len() > 0]
+    failed = folds[folds["status"] != "ok"]
+    sections.append(
+        f"{len(folds)} cross-validation fits; {len(failed)} failed; {len(warned)} emitted fit warnings "
+        "(listed in `cv_folds.csv`). Backsheet leave-one-level-out has only two folds and forward "
+        "chaining one, so this mainly strengthens the PET film evidence."
+    )
+    return sections
+
+
 def write_results(directory: Path = ROOT / "reports"):
     directory = Path(directory)
     metrics = pd.read_csv(directory / "metrics.csv", keep_default_na=False)
@@ -135,6 +193,7 @@ def write_results(directory: Path = ROOT / "reports"):
             view[column] = view[column].map(fmt)
         view.columns = ["Material", "Property", "Model", "Status", "Within ±10%", "MAE", "RMSE", "n test", "n relative", "n near zero"]
         sections.extend([f"## {protocol.capitalize()} test", table(view)])
+    sections.extend(crossval_sections(directory))
     failed = metrics[metrics["status"] != "ok"]
     warned = metrics[metrics["fit_warnings"].astype(str).str.len() > 0]
     sections.extend([

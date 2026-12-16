@@ -133,3 +133,22 @@
   constant baseline will be added in the next validation step so that these scores can be judged.
 - The results report is now generated from the actual split assignments instead of fixed text.
   The EDA step deletes plots orphaned by cohort metadata changes.
+
+## Repeated whole-level validation and constant baseline — 2026-12-16
+
+- Added `src/crossval.py`, which runs two fixed schemes on every eligible cohort, with all model
+  settings unchanged: leave one interior level out (interpolation), and forward chaining that
+  trains on all lower levels and tests the next one (one-step-ahead extrapolation).
+  Fold structure is decided by the data's levels alone. Nothing is tuned or selected from the results.
+- Added a constant (training-mean) baseline as a reference model, separate from the five compared
+  families and not offered in the app. Skill = 1 − MAE(model)/MAE(baseline) on the same readings.
+- Kept the original interpolation/extrapolation protocols and deployed app artifacts unchanged,
+  so earlier results stay reproducible.
+- Findings (from `cv_metrics.csv`; reported, not acted on):
+  - The baseline alone reaches 100% within ±10% for PET film ChainScission (both schemes) and
+    backsheet hydrolysis (leave one level out). Those ±10% scores therefore carry no dose information.
+  - PET film YI: the single-split extrapolation result (power law 100% on 3 readings) did not
+    hold under forward chaining (40% over 15 readings across 5 folds).
+  - PET film FundAbsEdge and UVStabBleaching show clear skill (up to about +0.8 against the baseline).
+- The app's reliability flag still uses the original two protocols. Using cross-validation
+  evidence in the app is a possible later change, and would need to be declared before use.

@@ -159,6 +159,137 @@ Within-10% means `abs(prediction - actual) <= 0.10 * abs(actual)`. The relative 
 | PET film | YI | gradient_boosting | ok | 0.0% | 1.07062 | 1.12174 | 3 | 3 | 0 |
 | PET film | YI | gaussian_process | ok | 33.3% | 0.766882 | 0.916704 | 3 | 3 | 0 |
 
+## Cross-validation across all exposure levels
+
+The two protocols above each rest on one or two held-out levels. This section repeats the test across every usable level, with all hyperparameters unchanged:
+
+- **Leave one level out** holds out each interior level once and trains on all others (interpolation).
+- **Forward chaining** trains on every level below a test level and predicts that level (one-step-ahead extrapolation), starting from three training levels.
+
+A **constant baseline** predicts the training mean and ignores dose. **Skill** is `1 - MAE(model) / MAE(baseline)` on the same readings: above 0 means the model beats the baseline, 0 means no better, below 0 means worse. Results are pooled over folds. No scheme or skill value selects a model, and the app default stays linear. Every fold and prediction is in `cv_folds.csv` and `cv_predictions.csv`.
+
+**Baseline check.** Where the dose-blind baseline already reaches ≥80% within ±10%, a ±10% score says nothing about dose dependence; judge those cohorts by skill and MAE instead. Affected: PET backsheet hydrolysis (leave one level out, 100.0%), PET film ChainScission (leave one level out, 100.0%), PET film ChainScission (forward chaining, 100.0%).
+
+### Leave one level out
+
+| Material | Property | Model | Folds | Test levels | n test | Within ±10% | MAE | RMSE | Skill vs baseline |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| PET backsheet | YI | linear | 2 | 500, 1000 | 30 | 0.0% | 0.792145 | 0.808736 | +0.19 |
+| PET backsheet | YI | power_law | 2 | 500, 1000 | 30 | 0.0% | 0.841758 | 0.896114 | +0.14 |
+| PET backsheet | YI | random_forest | 2 | 500, 1000 | 30 | 0.0% | 1.92758 | 1.95901 | -0.96 |
+| PET backsheet | YI | gradient_boosting | 2 | 500, 1000 | 30 | 0.0% | 1.92014 | 1.95055 | -0.95 |
+| PET backsheet | YI | gaussian_process | 2 | 500, 1000 | 30 | 20.0% | 0.363285 | 0.388605 | +0.63 |
+| PET backsheet | YI | constant_baseline | 2 | 500, 1000 | 30 | 0.0% | 0.982634 | 1.29673 | +0.00 |
+| PET backsheet | crystallization | linear | 2 | 500, 1000 | 30 | 30.0% | 0.0759058 | 0.0894263 | -0.30 |
+| PET backsheet | crystallization | power_law | 2 | 500, 1000 | 30 | 30.0% | 0.0515861 | 0.0589874 | +0.12 |
+| PET backsheet | crystallization | random_forest | 2 | 500, 1000 | 30 | 30.0% | 0.0421634 | 0.0534033 | +0.28 |
+| PET backsheet | crystallization | gradient_boosting | 2 | 500, 1000 | 30 | 30.0% | 0.0421867 | 0.0530116 | +0.28 |
+| PET backsheet | crystallization | gaussian_process | 2 | 500, 1000 | 30 | 0.0% | 0.0912314 | 0.0985361 | -0.56 |
+| PET backsheet | crystallization | constant_baseline | 2 | 500, 1000 | 30 | 20.0% | 0.0585709 | 0.0724482 | +0.00 |
+| PET backsheet | hydrolysis | linear | 2 | 500, 1000 | 30 | 100.0% | 0.249896 | 0.289067 | -0.30 |
+| PET backsheet | hydrolysis | power_law | 2 | 500, 1000 | 30 | 100.0% | 0.152095 | 0.162622 | +0.21 |
+| PET backsheet | hydrolysis | random_forest | 2 | 500, 1000 | 30 | 100.0% | 0.181317 | 0.202881 | +0.06 |
+| PET backsheet | hydrolysis | gradient_boosting | 2 | 500, 1000 | 30 | 100.0% | 0.181441 | 0.202077 | +0.06 |
+| PET backsheet | hydrolysis | gaussian_process | 2 | 500, 1000 | 30 | 100.0% | 0.29824 | 0.324497 | -0.55 |
+| PET backsheet | hydrolysis | constant_baseline | 2 | 500, 1000 | 30 | 100.0% | 0.192437 | 0.262362 | +0.00 |
+| PET backsheet | oxidation | linear | 2 | 500, 1000 | 30 | 0.0% | 0.147968 | 0.157461 | -0.18 |
+| PET backsheet | oxidation | power_law | 2 | 500, 1000 | 30 | 0.0% | 0.0129338 | 0.0167488 | +0.90 |
+| PET backsheet | oxidation | random_forest | 2 | 500, 1000 | 30 | 0.0% | 0.0127246 | 0.0183388 | +0.90 |
+| PET backsheet | oxidation | gradient_boosting | 2 | 500, 1000 | 30 | 0.0% | 0.012298 | 0.0178006 | +0.90 |
+| PET backsheet | oxidation | gaussian_process | 2 | 500, 1000 | 30 | 0.0% | 0.158675 | 0.160102 | -0.27 |
+| PET backsheet | oxidation | constant_baseline | 2 | 500, 1000 | 30 | 0.0% | 0.124916 | 0.126526 | +0.00 |
+| PET film | ChainScission | linear | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 96.3% | 0.0474537 | 0.060643 | -0.03 |
+| PET film | ChainScission | power_law | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 96.3% | 0.0476444 | 0.0611118 | -0.03 |
+| PET film | ChainScission | random_forest | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 88.9% | 0.0512077 | 0.0657204 | -0.11 |
+| PET film | ChainScission | gradient_boosting | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 88.9% | 0.0514423 | 0.0658639 | -0.11 |
+| PET film | ChainScission | gaussian_process | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 100.0% | 0.0466331 | 0.0585644 | -0.01 |
+| PET film | ChainScission | constant_baseline | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 100.0% | 0.0462525 | 0.0582208 | +0.00 |
+| PET film | Crystallization | linear | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 88.9% | 0.00181894 | 0.00228751 | +0.35 |
+| PET film | Crystallization | power_law | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 88.9% | 0.00124764 | 0.00189465 | +0.56 |
+| PET film | Crystallization | random_forest | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 88.9% | 0.00145475 | 0.00236081 | +0.48 |
+| PET film | Crystallization | gradient_boosting | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 88.9% | 0.00152104 | 0.00252344 | +0.46 |
+| PET film | Crystallization | gaussian_process | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 77.8% | 0.00217562 | 0.00261206 | +0.23 |
+| PET film | Crystallization | constant_baseline | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 70.4% | 0.00281829 | 0.00368908 | +0.00 |
+| PET film | FundAbsEdge | linear | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 51.9% | 15.8851 | 19.4848 | +0.48 |
+| PET film | FundAbsEdge | power_law | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 59.3% | 12.405 | 14.8906 | +0.60 |
+| PET film | FundAbsEdge | random_forest | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 48.1% | 24.4346 | 30.9982 | +0.21 |
+| PET film | FundAbsEdge | gradient_boosting | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 44.4% | 24.5423 | 30.903 | +0.20 |
+| PET film | FundAbsEdge | gaussian_process | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 88.9% | 6.39655 | 7.92461 | +0.79 |
+| PET film | FundAbsEdge | constant_baseline | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 3.7% | 30.7731 | 32.6891 | +0.00 |
+| PET film | UVStabBleaching | linear | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 55.6% | 13.3191 | 16.4246 | +0.57 |
+| PET film | UVStabBleaching | power_law | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 77.8% | 9.42757 | 11.26 | +0.70 |
+| PET film | UVStabBleaching | random_forest | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 44.4% | 24.4306 | 29.691 | +0.22 |
+| PET film | UVStabBleaching | gradient_boosting | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 40.7% | 24.5897 | 29.6252 | +0.21 |
+| PET film | UVStabBleaching | gaussian_process | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 96.3% | 5.46766 | 6.63204 | +0.82 |
+| PET film | UVStabBleaching | constant_baseline | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 7.4% | 31.2376 | 33.8336 | +0.00 |
+| PET film | YI | linear | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 37.0% | 0.216517 | 0.258576 | +0.71 |
+| PET film | YI | power_law | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 70.4% | 0.120207 | 0.146029 | +0.84 |
+| PET film | YI | random_forest | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 25.9% | 0.36459 | 0.43042 | +0.52 |
+| PET film | YI | gradient_boosting | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 29.6% | 0.368129 | 0.438777 | +0.51 |
+| PET film | YI | gaussian_process | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 70.4% | 0.110447 | 0.136361 | +0.85 |
+| PET film | YI | constant_baseline | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 18.5% | 0.757885 | 0.952376 | +0.00 |
+
+### Forward chaining
+
+| Material | Property | Model | Folds | Test levels | n test | Within ±10% | MAE | RMSE | Skill vs baseline |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| PET backsheet | YI | linear | 1 | 1500 | 32 | 0.0% | 1.78468 | 1.79028 | +0.39 |
+| PET backsheet | YI | power_law | 1 | 1500 | 32 | 0.0% | 1.05168 | 1.06115 | +0.64 |
+| PET backsheet | YI | random_forest | 1 | 1500 | 32 | 50.0% | 0.30612 | 0.337209 | +0.90 |
+| PET backsheet | YI | gradient_boosting | 1 | 1500 | 32 | 50.0% | 0.320652 | 0.350454 | +0.89 |
+| PET backsheet | YI | gaussian_process | 1 | 1500 | 32 | 50.0% | 0.305322 | 0.336484 | +0.90 |
+| PET backsheet | YI | constant_baseline | 1 | 1500 | 32 | 0.0% | 2.94872 | 2.95211 | +0.00 |
+| PET backsheet | crystallization | linear | 1 | 1500 | 32 | 25.0% | 0.190495 | 0.26837 | +0.35 |
+| PET backsheet | crystallization | power_law | 1 | 1500 | 32 | 25.0% | 0.188796 | 0.267166 | +0.35 |
+| PET backsheet | crystallization | random_forest | 1 | 1500 | 32 | 0.0% | 0.231209 | 0.298649 | +0.21 |
+| PET backsheet | crystallization | gradient_boosting | 1 | 1500 | 32 | 0.0% | 0.231552 | 0.298915 | +0.21 |
+| PET backsheet | crystallization | gaussian_process | 1 | 1500 | 32 | 0.0% | 0.223881 | 0.293013 | +0.23 |
+| PET backsheet | crystallization | constant_baseline | 1 | 1500 | 32 | 0.0% | 0.291541 | 0.347462 | +0.00 |
+| PET backsheet | hydrolysis | linear | 1 | 1500 | 32 | 50.0% | 0.650591 | 0.909138 | +0.33 |
+| PET backsheet | hydrolysis | power_law | 1 | 1500 | 32 | 50.0% | 0.650591 | 0.817977 | +0.33 |
+| PET backsheet | hydrolysis | random_forest | 1 | 1500 | 32 | 50.0% | 0.722871 | 0.996314 | +0.25 |
+| PET backsheet | hydrolysis | gradient_boosting | 1 | 1500 | 32 | 50.0% | 0.724301 | 0.997352 | +0.25 |
+| PET backsheet | hydrolysis | gaussian_process | 1 | 1500 | 32 | 50.0% | 0.747536 | 1.01435 | +0.23 |
+| PET backsheet | hydrolysis | constant_baseline | 1 | 1500 | 32 | 50.0% | 0.969055 | 1.18708 | +0.00 |
+| PET backsheet | oxidation | linear | 1 | 1500 | 32 | 0.0% | 0.36367 | 0.448339 | +0.08 |
+| PET backsheet | oxidation | power_law | 1 | 1500 | 32 | 25.0% | 0.248039 | 0.360937 | +0.37 |
+| PET backsheet | oxidation | random_forest | 1 | 1500 | 32 | 0.0% | 0.369657 | 0.45321 | +0.06 |
+| PET backsheet | oxidation | gradient_boosting | 1 | 1500 | 32 | 0.0% | 0.369808 | 0.453333 | +0.06 |
+| PET backsheet | oxidation | gaussian_process | 1 | 1500 | 32 | 0.0% | 0.39524 | 0.474307 | +0.00 |
+| PET backsheet | oxidation | constant_baseline | 1 | 1500 | 32 | 0.0% | 0.39524 | 0.474307 | +0.00 |
+| PET film | ChainScission | linear | 5 | 504, 672, 840, 1008, 1176 | 15 | 93.3% | 0.0460649 | 0.0612491 | -0.26 |
+| PET film | ChainScission | power_law | 5 | 504, 672, 840, 1008, 1176 | 15 | 60.0% | 0.212258 | 0.315892 | -4.82 |
+| PET film | ChainScission | random_forest | 5 | 504, 672, 840, 1008, 1176 | 15 | 93.3% | 0.0407662 | 0.0533112 | -0.12 |
+| PET film | ChainScission | gradient_boosting | 5 | 504, 672, 840, 1008, 1176 | 15 | 93.3% | 0.0421046 | 0.0545302 | -0.15 |
+| PET film | ChainScission | gaussian_process | 5 | 504, 672, 840, 1008, 1176 | 15 | 100.0% | 0.0364554 | 0.0479563 | +0.00 |
+| PET film | ChainScission | constant_baseline | 5 | 504, 672, 840, 1008, 1176 | 15 | 100.0% | 0.0364554 | 0.0479563 | +0.00 |
+| PET film | Crystallization | linear | 5 | 504, 672, 840, 1008, 1176 | 15 | 80.0% | 0.00249159 | 0.00338036 | +0.41 |
+| PET film | Crystallization | power_law | 5 | 504, 672, 840, 1008, 1176 | 15 | 60.0% | 0.00411001 | 0.00570241 | +0.02 |
+| PET film | Crystallization | random_forest | 5 | 504, 672, 840, 1008, 1176 | 15 | 80.0% | 0.00243377 | 0.00341266 | +0.42 |
+| PET film | Crystallization | gradient_boosting | 5 | 504, 672, 840, 1008, 1176 | 15 | 80.0% | 0.00241379 | 0.00336065 | +0.42 |
+| PET film | Crystallization | gaussian_process | 5 | 504, 672, 840, 1008, 1176 | 15 | 60.0% | 0.00327021 | 0.00407648 | +0.22 |
+| PET film | Crystallization | constant_baseline | 5 | 504, 672, 840, 1008, 1176 | 15 | 53.3% | 0.00419694 | 0.00534082 | +0.00 |
+| PET film | FundAbsEdge | linear | 5 | 504, 672, 840, 1008, 1176 | 15 | 0.0% | 37.027 | 37.6118 | +0.27 |
+| PET film | FundAbsEdge | power_law | 5 | 504, 672, 840, 1008, 1176 | 15 | 20.0% | 15.8496 | 17.0662 | +0.69 |
+| PET film | FundAbsEdge | random_forest | 5 | 504, 672, 840, 1008, 1176 | 15 | 80.0% | 8.75905 | 10.7081 | +0.83 |
+| PET film | FundAbsEdge | gradient_boosting | 5 | 504, 672, 840, 1008, 1176 | 15 | 80.0% | 8.17325 | 10.1032 | +0.84 |
+| PET film | FundAbsEdge | gaussian_process | 5 | 504, 672, 840, 1008, 1176 | 15 | 66.7% | 10.6735 | 13.1946 | +0.79 |
+| PET film | FundAbsEdge | constant_baseline | 5 | 504, 672, 840, 1008, 1176 | 15 | 0.0% | 50.4824 | 50.797 | +0.00 |
+| PET film | UVStabBleaching | linear | 5 | 504, 672, 840, 1008, 1176 | 15 | 0.0% | 31.8335 | 32.294 | +0.41 |
+| PET film | UVStabBleaching | power_law | 5 | 504, 672, 840, 1008, 1176 | 15 | 53.3% | 12.4183 | 14.0221 | +0.77 |
+| PET film | UVStabBleaching | random_forest | 5 | 504, 672, 840, 1008, 1176 | 15 | 60.0% | 11.6363 | 12.7022 | +0.78 |
+| PET film | UVStabBleaching | gradient_boosting | 5 | 504, 672, 840, 1008, 1176 | 15 | 66.7% | 10.5732 | 11.8135 | +0.80 |
+| PET film | UVStabBleaching | gaussian_process | 5 | 504, 672, 840, 1008, 1176 | 15 | 66.7% | 10.4497 | 12.4543 | +0.81 |
+| PET film | UVStabBleaching | constant_baseline | 5 | 504, 672, 840, 1008, 1176 | 15 | 0.0% | 53.6846 | 53.9582 | +0.00 |
+| PET film | YI | linear | 5 | 504, 672, 840, 1008, 1176 | 15 | 33.3% | 0.36833 | 0.430747 | +0.72 |
+| PET film | YI | power_law | 5 | 504, 672, 840, 1008, 1176 | 15 | 40.0% | 1.13638 | 1.72647 | +0.14 |
+| PET film | YI | random_forest | 5 | 504, 672, 840, 1008, 1176 | 15 | 0.0% | 0.608793 | 0.663449 | +0.54 |
+| PET film | YI | gradient_boosting | 5 | 504, 672, 840, 1008, 1176 | 15 | 0.0% | 0.545 | 0.582041 | +0.59 |
+| PET film | YI | gaussian_process | 5 | 504, 672, 840, 1008, 1176 | 15 | 13.3% | 0.613367 | 0.635447 | +0.54 |
+| PET film | YI | constant_baseline | 5 | 504, 672, 840, 1008, 1176 | 15 | 0.0% | 1.32518 | 1.47758 | +0.00 |
+
+402 cross-validation fits; 0 failed; 9 emitted fit warnings (listed in `cv_folds.csv`). Backsheet leave-one-level-out has only two folds and forward chaining one, so this mainly strengthens the PET film evidence.
+
 ## Fit failures and warnings
 
 90 benchmark rows; 0 failed fits/predictions; 1 rows with fit warnings. Failures remain in the result tables.
