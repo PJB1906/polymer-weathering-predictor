@@ -1,0 +1,15 @@
+material,property,before,after,removed
+PET backsheet,YI,110,110,0
+PET backsheet,crystallization,110,110,0
+PET backsheet,hydrolysis,110,110,0
+PET backsheet,oxidation,110,110,0
+PET film,ChainScission,35,35,0
+PET film,Crystallization,35,35,0
+PET film,FundAbsEdge,35,35,0
+PET film,UVStabBleaching,35,35,0
+PET film,YI,35,35,0
+PMMA acrylic,IAD1,357,357,0
+PMMA acrylic,IAD2,357,357,0
+PMMA acrylic,IAD2p,357,357,0
+PMMA acrylic,IAD3,357,357,0
+PMMA acrylic,YI,357,357,0

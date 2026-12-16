@@ -1,0 +1,5 @@
+data/raw/** -text
+*.db binary
+*.csv text eol=lf
+*.py text eol=lf
+*.md text eol=lf

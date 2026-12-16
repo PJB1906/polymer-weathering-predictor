@@ -1,0 +1,4 @@
+dataset,rows,columns,properties,axis
+acrylic,357,6,5,IrradTot
+pet,35,6,5,Time
+backsheet,110,5,4,Hours
