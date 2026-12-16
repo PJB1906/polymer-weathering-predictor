@@ -25,4 +25,4 @@ These checks establish reproducibility and the stated correctness boundaries. Th
 do not establish the ±10% prediction target, which was not achieved consistently,
 or validity on other exposure conditions, materials, formulations or platforms.
 
-Six local phase commits were created. Nothing was pushed.
+The repository was verified before publication; see `DECISIONS.md` for the destination.

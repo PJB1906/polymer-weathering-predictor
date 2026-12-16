@@ -98,3 +98,14 @@
   committed run. The full suite passed: 78 tests, no skips, in 97.58 seconds.
 - Record the exact verification boundary in `VERIFICATION.md`. Six local phase
   commits are retained; no push or external publication is part of this work.
+
+## GitHub publication — 2026-12-16
+
+- GitHub CLI is signed in as `PJB1906`. No remote or matching repository existed.
+- Created [PJB1906/polymer-weathering-predictor](https://github.com/PJB1906/polymer-weathering-predictor)
+  as a public repository.
+- Keep the existing `master` branch and commit history. Publish the original data,
+  provenance, code, executed analysis and actual results; generated local runtime
+  artifacts remain excluded by `.gitignore`.
+- The publication update changes documentation only. The implementation's verified
+  boundary remains the recorded fresh-clone rebuild and 78 passing tests.
