@@ -6,7 +6,7 @@ import csv
 import math
 import re
 from dataclasses import dataclass, field
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 COLUMNS = (
@@ -46,8 +46,12 @@ def validate_row(row: dict[str, str], line: int, report: ValidationReport) -> No
         if not NUMBER.fullmatch(raw):
             report.errors.append(f"line {line}: {name} must be a finite decimal number")
             continue
-        number = float(raw)
-        exact = Decimal(raw)
+        try:
+            number = float(raw)
+            exact = Decimal(raw)
+        except (ValueError, OverflowError, InvalidOperation):
+            report.errors.append(f"line {line}: {name} is outside finite float range")
+            continue
         if not math.isfinite(number) or (number == 0 and exact != 0):
             report.errors.append(f"line {line}: {name} is outside finite float range")
         if name != "value" and exact < 0:

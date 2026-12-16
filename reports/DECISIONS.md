@@ -56,3 +56,20 @@
 - Reuse the interpolation benchmark model for the app unchanged. Do not refit on
   its held-out rows. The extrapolation protocol has its own independent training
   subset and artifact; the two protocols are not a single untouched test corpus.
+
+## Phase 5 — 2026-12-16
+
+- Hold out complete exposure levels, with ceil(20% of levels) but at least three
+  training levels. Interpolation holds 1000 h (12 rows); extrapolation holds 1500 h
+  (32 rows). Report each protocol independently, including failures.
+- Relative-error eligibility uses max(1e-12, 1% of median absolute training target).
+  Exclude near-zero test values only from the relative share and retain absolute
+  errors for every test point. No current held-out test values trigger exclusion.
+- Generated 40 benchmark rows across four properties and five models; all fits
+  succeeded without emitted warnings. The ±10% target was not achieved consistently.
+- Hydrolysis reached 100% at the one interpolation holdout but 50% at the highest
+  level. This does not establish a validated 100%-accurate property predictor.
+- Preserve all 40 training-only benchmark artifacts locally for reproduction;
+  regenerate them with the pipeline instead of versioning Python pickle artifacts.
+- Models, split separation, training-only scalers, near-zero behavior, failure logging
+  and deployment-artifact holdout preservation are covered by 14 model tests.

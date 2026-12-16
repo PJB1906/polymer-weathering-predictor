@@ -12,6 +12,7 @@ No paper figures were digitized and no measurements were simulated or filled in.
   `netSEM/DESCRIPTION` and on CRAN. The bundled datasets have no separate licence exception
   in their documentation. This project relies on that package distribution licence;
   no independent dataset-specific licence was located. Do not describe these data as CC BY.
+  A copy of the [GPL version 2 text](../LICENSES/netSEM-GPL-2.0.txt) accompanies the archive.
 - Machine-readable provenance and mappings: `data/manifest.json`. Raw bytes are checked
   before every rebuild. The archived package source is retained with the data.
 - Dataset descriptions: [official reference manual](https://cran.r-project.org/web/packages/netSEM/refman/netSEM.html).

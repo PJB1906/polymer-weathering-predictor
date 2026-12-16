@@ -35,6 +35,7 @@ def test_unknowns_remain_empty_and_input_unchanged(tmp_path):
     ("value", ""), ("property", ""), ("source_id", ""),
     ("value", "NaN"), ("value", "inf"), ("value", "1e9999"),
     ("value", "1e-9999"), ("value", "1_000"), ("value", "2 mm"),
+    ("value", "1e" + "9" * 30),
     ("dose", "-1"), ("exposure_time_h", "-1e-9999"),
     ("value", " 2"), ("grade", " "),
 ])
