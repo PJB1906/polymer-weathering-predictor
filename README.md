@@ -1,35 +1,146 @@
 # Polymer Weathering Property Predictor
 
-Predict changes in polymer properties with weathering exposure and show when estimates
-are unreliable. The target is ±10%; it is a target, not an established result.
+A reproducible public-data workflow for weathering measurements, SQLite, exploratory
+analysis, five dose-response models, held-out validation and a Streamlit screening app.
 
-Phase 1 supplies a documented data template and a read-only validator. Work on the
-remaining phases follows the updated `AGENTS.md`, with local commits after each phase.
+**The ±10% accuracy target was not achieved consistently.** All current models carry
+reliability warnings. Read the [actual results, including every benchmark](reports/RESULTS.md)
+before using a prediction. A screening estimate is not a replacement for physical testing.
+The [verification record](reports/VERIFICATION.md) includes the successful fresh-clone
+rebuild and **78 passing tests**.
 
-From this directory in PowerShell, with Python 3.11+:
+## Install and reproduce from a fresh clone
+
+Use Python 3.11+ with pip. The verified environment is **Python 3.14.7 on Windows**;
+exact versions are in [environment.json](reports/environment.json) and
+`requirements-lock.txt`. Other Python versions/platforms have not been tested here.
+
+From the cloned project directory in PowerShell:
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python -m pip install -r requirements.txt
-.\.venv\Scripts\python -m src.validate data/templates/weathering_measurements.csv --allow-empty
+.\.venv\Scripts\python -m src.pipeline
 .\.venv\Scripts\python -m pytest -q
+.\.venv\Scripts\python -m streamlit run app/streamlit_app.py --server.address 127.0.0.1 --browser.gatherUsageStats false
 ```
 
-See [the field definitions and validation rules](docs/DATA_TEMPLATE.md),
-[dataset provenance](data/SOURCES.md) and [recorded decisions](reports/DECISIONS.md).
-The template is header-only. Invented test fixtures occur only in `tests/`.
+Open the URL printed by Streamlit (normally `http://127.0.0.1:8501`). On macOS/Linux,
+use `.venv/bin/python` in place of `.\.venv\Scripts\python`.
+For the exact captured environment on Python 3.14, install `requirements-lock.txt`
+instead of `requirements.txt`. The lock snapshot's newer packages may require a newer
+interpreter than the minimum supported by the flexible requirements.
 
-Rebuild the Phase 2 database from the included, unchanged archive:
+The pipeline runs locally on CPU with no credentials, API keys, model services or GPU.
+It verifies the included raw archive, rebuilds the database, recreates the EDA and
+plots, fits the fixed models on grouped splits, exports all metrics/predictions, writes
+`reports/RESULTS.md`, and executes `notebooks/01_eda.ipynb`. No measurement is synthesized,
+interpolated, filled, averaged or adjusted. Curves shown in the app are model predictions.
+
+All data needed for reproduction are included. If the raw archive is absent, restore
+the pinned public download separately, then rebuild:
 
 ```powershell
-.\.venv\Scripts\python -m src.ingest
+.\.venv\Scripts\python -m src.download
+.\.venv\Scripts\python -m src.pipeline
 ```
 
-`python -m src.download` retrieves the checksum-pinned archive if it is absent.
-The rebuild is offline when `data/raw/netSEM_0.7.0.tar.gz` is present. It writes
-`data/processed/weathering.db`, the standard CSV, counts and duplicate/missing-cell logs.
-The standard CSV has 2,400 measurement rows across 14 material/property pairs.
-No readings were removed: matches in distinct source cells may be genuine replicates.
+Downloads are checksum-verified and an existing raw file is never overwritten.
+The recorded source snapshot/download date stays attached to the original data.
+The pipeline is offline when the archive and installed dependencies are present.
 
-Limitations: public data only, few materials, and no formulation or additive information.
-Passing structural validation does not establish measurement authenticity or prediction quality.
+## Current data and actual coverage
+
+The public `netSEM` 0.7.0 archive supplies **2,400 measurements** across 14
+material/property pairs. [SOURCES.md](data/SOURCES.md) records the original URL,
+declared GPL >=2 package licence, licence-evidence limitation, SHA-256, download date,
+actual file contents and metadata gaps. Original package source and licence text are retained.
+
+| Material | Measurement rows | Prediction status |
+|---|---:|---|
+| PET film | 175 | Archived/analysed; Time unit unreported in package, no prediction |
+| PMMA acrylic | 1,785 | Archived/analysed; irradiation unit and row-level conditions unresolved, no prediction |
+| PET backsheet | 440 | Four source-defined properties, damp heat only, 0–1500 h; unreliable screening estimates |
+
+Backsheet data describe a PET/PET/EVA laminate at **85 deg C, 85% RH, no irradiance**.
+The modeled exposure coordinate is hours as a damp-heat stress proxy, not radiation dose.
+Properties are yellowness index (`YI`), `oxidation`, `hydrolysis`, and `crystallization`
+from source-defined FTIR metrics. These data do not measure tensile strength or haze.
+Unknown response units stay empty; crystallization is explicitly a peak ratio.
+
+No readings were removed. The duplicate log records 17,678 candidate matching-reading
+**pairs**, retained because different source cells may be genuine replicates. Physical
+specimen IDs are unavailable, so sample independence is unverified.
+
+## Validation and app behavior
+
+Five fixed model families are compared per eligible cohort: linear regression,
+SciPy power law, random forest, gradient boosting and Gaussian process. No test-based
+tuning or model ranking occurs; the app defaults to the predeclared linear baseline.
+
+Whole exposure levels are held out. Interpolation tests 1000 h (12 readings) after
+training on 0/500/1500 h; extrapolation independently tests 1500 h (32 readings) after
+training on 0/500/1000 h. Each protocol tests **one** dose level. Fitting and all learned
+scaling use only the corresponding training subset. The two protocols use different
+fits; their holdouts are not a single untouched test set.
+
+The app loads the saved interpolation-trained estimator unchanged, preserving that
+model's test holdout. It displays both protocols, sample counts, MAE, RMSE, relative
+denominators and the measured-data plot. Near-zero test values are excluded only from
+the relative share using a training-derived threshold; absolute errors include them.
+
+`OUT OF RANGE` means the requested dose is outside the deployed training range or the
+user reports different conditions. `UNRELIABLE` means either held-out protocol or
+the same-dose within-10% share is unavailable or below the declared **80%** warning
+threshold. This threshold does not redefine the ±10% target. Same-dose spread is a
+replicate proxy because specimen identities are unknown. All four backsheet properties
+fall below that threshold. A near-zero prediction also shows the absolute-error warning.
+
+## Individual commands and files
+
+```powershell
+# Header-only template check; a normal empty measurement file is rejected
+.\.venv\Scripts\python -m src.validate data/templates/weathering_measurements.csv --allow-empty
+
+# Rebuild only the database, standard CSV and cleaning logs from data/raw/
+.\.venv\Scripts\python -m src.ingest
+
+# Individual subsequent stages
+.\.venv\Scripts\python -m src.eda
+.\.venv\Scripts\python -m src.evaluate
+.\.venv\Scripts\python -m src.reporting
+.\.venv\Scripts\python scripts/make_notebook.py --execute
+```
+
+| Location | Contents |
+|---|---|
+| [Template documentation](docs/DATA_TEMPLATE.md) | 13-field contract and validator rules |
+| `data/raw/` | Immutable original package archive |
+| `data/processed/` | Long-form CSV and rebuilt `weathering.db` |
+| `notebooks/01_eda.ipynb` | Executed EDA, missingness, spread, plots and eligibility conclusion |
+| `reports/cleaning_counts.csv`, `duplicate_log.csv`, `missing_measurements.csv` | Cleaning audit |
+| `reports/eda_summary.csv`, `eligibility.csv`, `replicate_groups.csv`, `outliers.csv` | Descriptive evidence and eligibility |
+| `reports/metrics.csv`, `test_predictions.csv`, `split_assignments.csv` | Every benchmark, test prediction and split role |
+| `reports/models/` | Locally generated estimators and catalog; ignored by Git and rebuilt by pipeline |
+| [Model specifications](reports/MODELS.md) | Hyperparameters fixed before tests |
+| [Decisions](reports/DECISIONS.md) | Assumptions and phase decisions |
+
+Run the pipeline before the full test suite so real-artifact app tests execute;
+five of these app tests skip if model artifacts have not yet been generated. Tests
+cover malformed rows, duplicate policy, unknown metadata, source mappings, same-dose
+diagnostics, dose separation, training-only scaling, near-zero metrics, failure logging
+and app interactions. Invented fixtures exist only in `tests/`.
+
+## Limitations and remaining data needs
+
+Public data only; few materials; **no complete formulation or additive information**.
+The PET film is described as UV-stabilized, but additive concentration and commercial
+formulation remain unknown. Missing specimen IDs prevent specimen-independent tests.
+Four dose levels and one held-out level per protocol are weak validation, even when
+many rows share a dose. Performance does not transfer to outdoor conditions, other
+temperatures/humidities, grades, additives or unmeasured properties.
+
+PET-film and PMMA prediction remain unavailable until source units/conditions are
+established. More licensed datasets with confirmed units, specimen identifiers and
+exposure levels are needed to test and improve the ±10% target. No missing measurements
+or metadata are guessed to make the demonstration appear complete.

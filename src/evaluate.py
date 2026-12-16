@@ -7,6 +7,7 @@ import json
 import math
 import sqlite3
 import warnings
+from contextlib import closing
 from pathlib import Path
 
 import joblib
@@ -233,7 +234,7 @@ def main() -> int:
     parser.add_argument("--eligibility", type=Path, default=Path("reports/eligibility.csv"))
     parser.add_argument("--output-dir", type=Path, default=Path("reports"))
     args = parser.parse_args()
-    with sqlite3.connect(args.database) as connection:
+    with closing(sqlite3.connect(args.database)) as connection:
         data = pd.read_sql_query("SELECT * FROM measurements", connection)
     eligibility = pd.read_csv(args.eligibility, keep_default_na=False)
     catalog = run_evaluation(data, eligibility, args.output_dir)

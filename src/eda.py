@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+from contextlib import closing
 from pathlib import Path
 import sqlite3
 
@@ -27,7 +28,7 @@ NEAR_ZERO_ABSOLUTE = 1e-12
 
 def load_measurements(db: Path | str) -> pd.DataFrame:
     """Load the complete measurement table without filling unknown metadata."""
-    with sqlite3.connect(db) as connection:
+    with closing(sqlite3.connect(db)) as connection:
         return pd.read_sql_query("SELECT * FROM measurements ORDER BY record_id", connection)
 
 

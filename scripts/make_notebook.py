@@ -141,12 +141,14 @@ def main():
     path = ROOT / "notebooks/01_eda.ipynb"
     path.parent.mkdir(parents=True, exist_ok=True)
     if args.execute:
-        from jupyter_client import KernelManager
         from nbclient import NotebookClient
-        manager = KernelManager(kernel_name="python3")
-        manager.kernel_spec.argv = [sys.executable, "-m", "ipykernel_launcher", "-f", "{connection_file}"]
-        client = NotebookClient(notebook, km=manager, timeout=180,
+        client = NotebookClient(notebook, kernel_name="python3", timeout=300,
+                                startup_timeout=300,
                                 resources={"metadata": {"path": str(ROOT)}})
+        # Keep manager ownership in nbclient so success and failure both clean up
+        # the kernel. Use this environment instead of a globally registered Python.
+        client.km = client.create_kernel_manager()
+        client.km.kernel_spec.argv = [sys.executable, "-m", "ipykernel_launcher", "-f", "{connection_file}"]
         client.execute()
     nbformat.write(notebook, path)
     print(f"{'Executed and wrote' if args.execute else 'Wrote'} {path.relative_to(ROOT)}")

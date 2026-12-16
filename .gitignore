@@ -5,3 +5,6 @@ __pycache__/
 *.pyc
 *.log
 reports/models/
+output/playwright/
+.playwright-cli/
+.verification/

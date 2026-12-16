@@ -73,3 +73,28 @@
   regenerate them with the pipeline instead of versioning Python pickle artifacts.
 - Models, split separation, training-only scalers, near-zero behavior, failure logging
   and deployment-artifact holdout preservation are covered by 14 model tests.
+
+## Phase 6 — 2026-12-16
+
+- Expose all three materials; show specific exclusion reasons for PET film and PMMA
+  instead of manufacturing unsupported dose predictions.
+- Use only saved interpolation-trained artifacts. The app never fits, normalizes or
+  selects a model using held-out outcomes. Linear remains the declared default.
+- Display both benchmark protocols, actual training/held-out points and a separately
+  labelled prediction curve. Warn for changed conditions, out-of-range doses,
+  near-zero predictions and low/unavailable performance or same-dose evidence.
+- Use the fixed 80% reliability warning threshold. All current cohorts are unreliable;
+  even hydrolysis's strong single interpolation test does not remove that warning.
+- Added an offline pipeline and fresh-clone instructions. Model artifacts remain
+  generated local files; no pickle artifacts are needed from external services.
+- Twenty pure prediction tests and six real Streamlit AppTests passed. The browser
+  rendered the live app and its default prediction/reliability warning.
+- A complete pipeline rerun exposed the default 60-second notebook kernel startup
+  limit under cold imports. Allow 300 seconds and let nbclient own/clean its kernel;
+  do not leave a supplied external kernel manager running after notebook execution.
+- Explicitly close SQLite read connections so Windows can replace the rebuilt database.
+- Final fresh local clone: the complete offline pipeline exited 0, all six notebook
+  code cells executed without error, and database/numerical outputs matched the
+  committed run. The full suite passed: 78 tests, no skips, in 97.58 seconds.
+- Record the exact verification boundary in `VERIFICATION.md`. Six local phase
+  commits are retained; no push or external publication is part of this work.
