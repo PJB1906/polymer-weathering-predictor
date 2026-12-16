@@ -33,6 +33,13 @@ def _match(frame: pd.DataFrame, group: dict) -> pd.DataFrame:
     return frame.loc[mask].copy()
 
 
+def _dose_range(low, high, levels) -> str:
+    if low is None or high is None:
+        return "unavailable"
+    span = f"{low:g}" if low == high else f"{low:g}–{high:g}"
+    return f"{span} ({levels} level{'s' if levels != 1 else ''})"
+
+
 def _benchmark_table(entry: dict) -> pd.DataFrame:
     import pandas as pd
 
@@ -46,9 +53,8 @@ def _benchmark_table(entry: dict) -> pd.DataFrame:
             "MAE": b.get("mae"), "RMSE": b.get("rmse"),
             "Test points": b.get("n_test"), "Relative-error points": b.get("n_relative"),
             "Near-zero points": b.get("n_near_zero"),
-            "Training minimum": b.get("train_min"), "Training maximum": b.get("train_max"),
-            "Training levels": b.get("train_dose_levels"), "Held-out levels": b.get("test_dose_levels"),
-            "Held-out minimum": b.get("test_min"), "Held-out maximum": b.get("test_max"),
+            "Training doses": _dose_range(b.get("train_min"), b.get("train_max"), b.get("train_dose_levels")),
+            "Held-out doses": _dose_range(b.get("test_min"), b.get("test_max"), b.get("test_dose_levels")),
         })
     return pd.DataFrame(rows)
 
@@ -214,6 +220,13 @@ def main():
         st.info("No prediction interval outside the training range: the interval is calibrated for interpolation only.")
     else:
         st.info("Prediction interval unavailable: " + (interval.get("status") or "not generated; run `python -m src.pipeline`") + ".")
+    crossing = _time_to_threshold_panel(st, np, entry, unit, property_name, halfwidth, assessment,
+                                        predict_values, time_to_threshold)
+    if crossing["central"] is not None and crossing["central"] > grid[-1]:
+        # Show an opted-in extrapolated crossing on the curve as well.
+        grid = np.linspace(0, 1.05 * crossing["central"], 250)
+        predicted = np.concatenate(([value], predict_values(entry, grid, ROOT / "reports/models")))
+    st.subheader("Measured data and model")
     membership = assignments[(assignments["group_id"] == cohort) & assignments["protocol"].eq("interpolation")]
     plot_data = measured.merge(membership[["record_id", "role"]], on="record_id", how="left", validate="one_to_one")
     fig, axis = plt.subplots(figsize=(9, 4.5), layout="constrained")
@@ -228,13 +241,19 @@ def main():
                           color="#673c91", alpha=0.15, label="90% conformal interval (training range only)")
     axis.scatter([dose], [value], marker="*", s=170, color="#ad2146", label="Requested prediction", zorder=5)
     axis.axvline(entry["training_max"], color="#777777", linestyle=":", label="Deployed training maximum")
+    axis.axhline(crossing["target"], color="#b8860b", linestyle="--", linewidth=1.2, label="Threshold")
+    if crossing["central"] is not None:
+        if crossing["band_available"] and not crossing["extrapolated"]:
+            band_end = crossing["latest"] if crossing["latest"] is not None else upper
+            axis.axvspan(crossing["earliest"], band_end, color="#b8860b", alpha=0.12,
+                         label="Time-to-threshold 90% band")
+        axis.axvline(crossing["central"], color="#b8860b", linewidth=1.2, label="Estimated time to threshold")
     axis.set(xlabel=f"Exposure time / dose ({unit})", ylabel=f"{property_name} ({group['unit'] or 'unit unreported'})")
     axis.grid(alpha=0.2)
-    axis.legend(fontsize=8)
+    axis.legend(fontsize=8, loc="upper left", bbox_to_anchor=(1.01, 1.0), borderaxespad=0)
     st.pyplot(fig)
     plt.close(fig)
     st.caption("Measured points retain their original values. The curve is the saved model's predictions. Extrapolation and changed conditions require physical validation.")
-    _time_to_threshold_panel(st, np, entry, unit, property_name, halfwidth, assessment, predict_values, time_to_threshold)
 
 
 def _fmt_dose(value, unit):
@@ -289,7 +308,11 @@ def _time_to_threshold_panel(st, np, entry, unit, property_name, halfwidth, asse
         st.warning("This model is flagged UNRELIABLE above; treat the time-to-threshold estimate accordingly.")
     st.caption("The estimate is the first exposure at which the deployed model's curve reaches the threshold. "
                "The band uses where the upper and lower 90% interval edges cross it. It is a screening estimate "
-               "for the published test conditions only, not a service-life prediction.")
+               "for the published test conditions only, not a service-life prediction. The plot below shows "
+               "the threshold and the estimate.")
+    return {"target": target, "central": central, "extrapolated": extrapolated,
+            "band_available": bool(result["band_available"]) and not extrapolated,
+            "earliest": result["earliest"], "latest": result["latest"]}
 
 
 if __name__ == "__main__":
