@@ -18,6 +18,8 @@ MODEL_LABELS = {
     "linear": "Linear regression (baseline)", "power_law": "Power-law kinetic curve",
     "random_forest": "Random forest", "gradient_boosting": "Gradient boosting",
     "gaussian_process": "Gaussian process",
+    "first_order": "First-order kinetic curve (monotone)",
+    "isotonic": "Isotonic regression (monotone)",
 }
 
 

@@ -72,7 +72,8 @@ def test_all_models_can_be_selected_without_refitting(app):
     from unittest.mock import patch
     from sklearn.pipeline import Pipeline
     with patch.object(Pipeline, "fit", side_effect=AssertionError("App must not fit")):
-        for name in ["power_law", "random_forest", "gradient_boosting", "gaussian_process"]:
+        for name in ["power_law", "random_forest", "gradient_boosting", "gaussian_process",
+                     "first_order", "isotonic"]:
             _select(app, "Model").select(name).run()
             assert not app.exception
             assert app.metric or any("Prediction unavailable" in error.value for error in app.error)

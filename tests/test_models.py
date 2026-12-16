@@ -107,3 +107,37 @@ def test_no_eligible_groups_rejected(tmp_path):
     metadata = dict(zip(GROUP_COLUMNS, ["test"] * len(GROUP_COLUMNS)))
     with pytest.raises(ValueError, match="no groups"):
         run_evaluation(pd.DataFrame([{**metadata, "dose": 0, "value": 1}]), pd.DataFrame([{**metadata, "eligible": False}]), tmp_path)
+
+
+def test_first_order_recovers_invented_curve_and_is_monotone():
+    from src.models import FirstOrderRegressor
+    x = np.repeat([0.0, 200.0, 400.0, 800.0, 1200.0], 2).reshape(-1, 1)
+    y = 10.0 - 6.0 * np.exp(-0.003 * x.reshape(-1))  # rising to a plateau of 10
+    model = FirstOrderRegressor().fit(x, y)
+    assert model.y_inf_ == pytest.approx(10.0, rel=1e-4)
+    assert model.y0_ == pytest.approx(4.0, rel=1e-4)
+    assert model.rate_ == pytest.approx(0.003, rel=1e-3)
+    grid = np.linspace(0, 5000, 200).reshape(-1, 1)
+    assert np.all(np.diff(model.predict(grid)) >= -1e-12)
+    with pytest.raises(ValueError, match="nonnegative"):
+        model.predict([[-1.0]])
+
+
+@pytest.mark.parametrize("sign", [1.0, -1.0])
+def test_isotonic_direction_from_training_and_flat_outside_range(sign):
+    from src.models import MonotoneIsotonicRegressor
+    x = np.array([0, 0, 1, 1, 2, 2, 3, 3], dtype=float).reshape(-1, 1)
+    y = sign * np.array([1.0, 1.2, 2.0, 1.9, 2.5, 2.4, 4.0, 4.1])
+    model = MonotoneIsotonicRegressor().fit(x, y)
+    assert model.increasing_ is (sign > 0)
+    prediction = model.predict(np.linspace(0, 3, 50).reshape(-1, 1))
+    steps = np.diff(prediction) * sign
+    assert np.all(steps >= -1e-12)
+    # Clipped: no trend extrapolation beyond the highest training dose.
+    assert model.predict([[100.0]])[0] == pytest.approx(model.predict([[3.0]])[0])
+
+
+@pytest.mark.parametrize("name", ["first_order", "isotonic"])
+def test_monotone_models_reject_too_few_levels(name):
+    with pytest.raises(ValueError, match="three distinct"):
+        make_model(name).fit([[0.0], [0.0], [1.0]], [1.0, 1.0, 2.0])
