@@ -118,10 +118,12 @@ else:
               for row in accepted.itertuples()]
 lines += ['', f'{len(rejected)} cohorts are excluded:']
 lines += [f\"- {row.material} / {row.property}: {row.reason}.\" for row in rejected.itertuples()]
-lines += ['', 'The qualifying PET backsheet cohorts describe the published damp-heat conditions only. '
+lines += ['', 'Qualifying cohorts describe only their published conditions: PET backsheet damp heat '
+          '(85 deg C, 85% RH) and UV-stabilized PET film under ASTM G154 Cycle 4 cyclic QUV, whose hours '
+          'are documented by the originating study (Gok et al. 2019). '
           'Missing physical specimen identities limit the replicate interpretation. '
-          'PET film and PMMA acrylic measurements remain archived but their undocumented '
-          'physical coordinate units prevent a trustworthy dose-input model. '
+          'PMMA acrylic measurements remain archived but their undocumented '
+          'physical coordinate unit prevents a trustworthy dose-input model. '
           'Held-out model performance, failures and the ±10% target are evaluated separately in reports/RESULTS.md.']
 display(Markdown('\\n'.join(lines)))
 """),

@@ -154,6 +154,11 @@ def plot_groups(frame: pd.DataFrame, directory: Path) -> list[dict]:
         fig.savefig(directory / filename, dpi=150)
         plt.close(fig)
         manifest.append({**labels, "figure": f"figures/{filename}"})
+    # Group IDs hash cohort metadata, so a metadata change orphans old plots; remove only those.
+    current = {Path(entry["figure"]).name for entry in manifest}
+    for stale in directory.glob("dose_*.png"):
+        if stale.name not in current:
+            stale.unlink()
     return manifest
 
 

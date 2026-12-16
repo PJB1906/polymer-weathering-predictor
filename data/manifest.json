@@ -22,10 +22,13 @@
       "material": "PET film",
       "axis": "Time",
       "exposure_type": "UV/moisture",
-      "exposure_conditions": "ASTM G154 Cycle 4; UV-stabilized PET film",
-      "dose_unit": "",
-      "time_in_hours": false,
-      "metadata_notes": "Package does not state Time unit. Related report calls study Time hours but does not directly identify this file. No unit inferred."
+      "exposure_conditions": "ASTM G154 Cycle 4 cyclic QUV: 8 h UVA-340 at 1.55 W/m2 at 340 nm and 70 deg C, then 4 h condensing humidity at 50 deg C in dark; UV-stabilized PET film",
+      "grade": "Tetoron HB3 (UV-stabilized, 50 um)",
+      "dose_unit": "h",
+      "time_in_hours": true,
+      "metadata_notes": "Package omits the Time unit. Hours, grade and cycle conditions are taken from the originating study, Gok et al. 2019 (PLoS ONE 14(2):e0212258, doi:10.1371/journal.pone.0212258, CC BY 4.0), co-authored by netSEM PET vignette author A. Gok: 'The total exposure time was 1176 hours ... every 168 hours for seven steps'; seven samples per grade with one withdrawn per step. The file's readings per Time level (7,7,6,5,4,3,2,1 at 0..1176) match that design. Hours are an elapsed-time stress proxy, not radiant energy dose.",
+      "unit_evidence_url": "https://doi.org/10.1371/journal.pone.0212258",
+      "unit_evidence_accessed": "2026-12-16"
     },
     "backsheet": {
       "source_id": "netsem_0_7_0_backsheet",

@@ -28,6 +28,26 @@ def fmt(value, *, percent=False):
     return f"{100 * value:.1f}%" if percent else f"{value:.6g}"
 
 
+def _levels(values) -> str:
+    return ", ".join(f"{v:g}" for v in sorted(set(values)))
+
+
+def split_summary(assignments: pd.DataFrame) -> pd.DataFrame:
+    """Describe actual held-out dose levels per cohort, deduplicating identical property splits."""
+    rows = []
+    keys = ["material", "exposure_type", "dose_unit", "protocol"]
+    for key, group in assignments.groupby(keys + ["property"], sort=True):
+        train, test = group[group["role"] == "train"], group[group["role"] == "test"]
+        rows.append({
+            "Material": key[0], "Exposure": key[1], "Protocol": key[3],
+            "Training levels": f"{_levels(train['dose'])} {key[2]}",
+            "Held-out levels": f"{_levels(test['dose'])} {key[2]}",
+            "Train readings": len(train), "Test readings": len(test),
+        })
+    frame = pd.DataFrame(rows)
+    return frame.drop_duplicates().reset_index(drop=True)
+
+
 def write_results(directory: Path = ROOT / "reports"):
     directory = Path(directory)
     metrics = pd.read_csv(directory / "metrics.csv", keep_default_na=False)
@@ -35,6 +55,9 @@ def write_results(directory: Path = ROOT / "reports"):
     counts = pd.read_csv(directory / "cleaning_counts.csv")
     duplicates = pd.read_csv(directory / "duplicate_log.csv")
     missing = pd.read_csv(directory / "missing_measurements.csv")
+    assignments = pd.read_csv(directory / "split_assignments.csv", keep_default_na=False)
+    splits = split_summary(assignments)
+    deployed = splits[splits["Protocol"] == "interpolation"]
     for column in ("share_within_10pct", "mae", "rmse"):
         metrics[column] = pd.to_numeric(metrics[column], errors="coerce")
     accepted = eligibility[eligibility["eligible"].astype(str).str.lower() == "true"]
@@ -64,34 +87,38 @@ def write_results(directory: Path = ROOT / "reports"):
         "different source cells may be genuine replicates. Counts represent pairs, not distinct samples.",
         "See [source, licence, download date and metadata evidence](../data/SOURCES.md) and "
         "[counts for every material/property before and after cleaning](cleaning_counts.csv). "
-        "Only PET/PET/EVA backsheet damp heat at 85 deg C, 85% RH, with no irradiance has "
-        "a directly documented exposure unit. Hours are elapsed-time stress proxies, not energy dose.",
+        "Exposure coordinates are elapsed hours, which are stress proxies, not radiant energy dose. "
+        "PET backsheet hours (damp heat, 85 deg C, 85% RH, no irradiance) are stated in the package. "
+        "PET film hours (ASTM G154 Cycle 4 cyclic QUV, UV-stabilized Tetoron HB3) come from the "
+        "originating study, Gok et al. 2019, because the package omits the unit; see SOURCES.md.",
         table(accepted_table.rename(columns={"noise_floor": "same-dose within ±10%"})),
-        "All qualifying groups contain only **four exposure levels**, 0, 500, 1000 and 1500 h. "
         "Same-dose spread uses apparent replicates, with no specimen IDs to establish physical "
         "independence. Low scores may reflect heterogeneous samples, paired/repeated readings, "
         "and measurement variation. They are not a proven irreducible error bound.",
         "### Excluded cohorts",
         table(excluded[["material", "property", "reason"]]),
-        "PET-film Time units and acrylic IrradTot units remain unreported in package metadata; "
-        "acrylic also lacks per-row grade/exposure conditions. Neither is guessed. Their real "
-        "measurements and plots remain available in the database and EDA notebook.",
+        "Acrylic IrradTot units remain unreported in package metadata, and acrylic also lacks "
+        "per-row grade/exposure conditions. Neither is guessed. Its real measurements and plots "
+        "remain available in the database and EDA notebook.",
         "## Validation protocol",
         "Hold out ceil(20% of distinct exposure levels), capped so at least three levels train. "
-        "All readings at a level receive the same role. For these four-level datasets, "
-        "interpolation trains on 0, 500 and 1500 h and tests on **1000 h (12 readings)**. "
-        "Extrapolation independently trains on 0, 500 and 1000 h and tests on "
-        "**1500 h (32 readings)**. Each is one held-out level, not 12 or 32 independent exposure experiments.",
+        "All readings at a level receive the same role. Interpolation holds out evenly spaced "
+        "interior levels; extrapolation holds out the highest levels. Actual splits:",
+        table(splits),
+        "Each held-out level is one exposure condition, not as many independent experiments as it has readings. "
+        "PET film loses one sample per step by design, so its highest levels hold very few readings.",
         "The two protocols use separate fits. A row held out in one protocol may train the other; "
         "each model is evaluated only against its own disjoint holdout. Scaling, fitted parameters "
         "and GP kernel optimization use training data only. There is no hyperparameter search "
         "or held-out model selection. [Fixed specifications](MODELS.md), "
         "[all train/test assignments](split_assignments.csv) and "
         "[individual test predictions](test_predictions.csv) are reproducible evidence.",
-        "The app reuses each **unchanged interpolation-trained artifact**, trained on 98 readings "
-        "at three dose levels. It never refits on that model's held-out measurements. "
+        "The app reuses each **unchanged interpolation-trained artifact** ("
+        + "; ".join(f"{r['Material']}: {r['Train readings']} readings at {r['Training levels']}"
+                    for _, r in deployed.iterrows())
+        + "). It never refits on that model's held-out measurements. "
         "Extrapolation performance comes from the separately fitted extrapolation benchmark; "
-        "it is not direct validation of the deployed artifact beyond 1500 h.",
+        "it is not direct validation of the deployed artifact beyond its training range.",
         "## Metrics and near-zero rule",
         "Within-10% means `abs(prediction - actual) <= 0.10 * abs(actual)`. The relative denominator "
         "excludes test values whose absolute magnitude is at most "
@@ -102,11 +129,11 @@ def write_results(directory: Path = ROOT / "reports"):
     ]
     for protocol in ("interpolation", "extrapolation"):
         subset = metrics[metrics["protocol"] == protocol]
-        view = subset[["property", "model", "status", "share_within_10pct", "mae", "rmse", "n_test", "n_relative", "n_near_zero"]].copy()
+        view = subset[["material", "property", "model", "status", "share_within_10pct", "mae", "rmse", "n_test", "n_relative", "n_near_zero"]].copy()
         view["share_within_10pct"] = view["share_within_10pct"].map(lambda x: fmt(x, percent=True))
         for column in ("mae", "rmse"):
             view[column] = view[column].map(fmt)
-        view.columns = ["Property", "Model", "Status", "Within ±10%", "MAE", "RMSE", "n test", "n relative", "n near zero"]
+        view.columns = ["Material", "Property", "Model", "Status", "Within ±10%", "MAE", "RMSE", "n test", "n relative", "n near zero"]
         sections.extend([f"## {protocol.capitalize()} test", table(view)])
     failed = metrics[metrics["status"] != "ok"]
     warned = metrics[metrics["fit_warnings"].astype(str).str.len() > 0]
@@ -124,15 +151,18 @@ def write_results(directory: Path = ROOT / "reports"):
         "The app marks a model **unreliable** if either protocol has an unavailable or "
         "less-than-80% within-10% share, or the same-dose share is unavailable or less than 80%. "
         "This 80% warning threshold was fixed in advance; it does not redefine the ±10% accuracy "
-        "target. All current backsheet properties have low same-dose shares and must show that warning.",
+        "target. Cohorts with same-dose shares below 80%: "
+        + (", ".join(f"{r.material} {r.property}" for r in accepted.itertuples()
+                     if pd.to_numeric(r.noise_floor) < 0.8) or "none") + ".",
         "A dose outside the deployed model's training range, or a mismatch with its documented "
         "conditions, is **out of range**. Being inside a numerical range does not establish reliability. "
         "There is no verified transfer to outdoor exposure, other temperatures/humidities, "
         "other grades, formulations, additives or unmeasured engineering properties.",
         "Public data only; few materials; no complete formulation or additive information. "
-        "The PET film is described qualitatively as UV-stabilized, but concentration/formulation "
-        "is unavailable. Repeated readings may be correlated, no specimen-independent validation "
-        "is possible, and a single held-out level is weak evidence. Additional licensed data with "
+        "The PET film grade is UV-stabilized Tetoron HB3; the study reports a benzoxazinone UV "
+        "absorber from a single NMR sample, not a full commercial formulation. Repeated readings "
+        "may be correlated, no specimen-independent validation is possible, and one or two held-out "
+        "levels with few readings are weak evidence. Additional licensed data with "
         "physical specimen IDs, confirmed units/conditions and more exposure levels are needed. "
         "Industrial qualification has not been tested.",
         "**A screening estimate is not a replacement for physical testing.**",

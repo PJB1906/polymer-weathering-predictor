@@ -20,7 +20,7 @@ No paper figures were digitized and no measurements were simulated or filled in.
 | source_id | Original archive member | Actual dimensions | Material | Exposure axis |
 |---|---|---|---|---|
 | netsem_0_7_0_acrylic | netSEM/data/acrylic.rda | 357 rows, 6 columns | PMMA acrylic | IrradTot, unit unreported |
-| netsem_0_7_0_pet | netSEM/data/pet.rda | 35 rows, 6 columns | UV-stabilized PET film | Time, unit unreported in package |
+| netsem_0_7_0_pet | netSEM/data/pet.rda | 35 rows, 6 columns | UV-stabilized PET film (Tetoron HB3) | Time, h (unit from originating study) |
 | netsem_0_7_0_backsheet | netSEM/data/backsheet.rda | 110 rows, 5 columns | PET/PET/EVA backsheet | Hours, h |
 
 The PET manual says 37 rows and `AbsEdge`; the actual file has 35 rows and `FundAbsEdge`.
@@ -38,11 +38,37 @@ from models, and the EDA axis is explicitly labelled as a native coordinate with
 
 **PET film:** `YI`, `FundAbsEdge`, `UVStabBleaching`, `Crystallization`, `ChainScission`.
 The [PET vignette](https://cran.r-project.org/web/packages/netSEM/vignettes/pet.html)
-identifies UV-stabilized film and ASTM G154 Cycle 4 UV/moisture exposure, but does not
-state `Time` units. The related [IEA PVPS report, pp. 39–40](https://iea-pvps.org/wp-content/uploads/2021/07/Report-IEA%E2%80%93PVPS-T13-16_2021_Service_Life_Estimation_4_PV_Modules.pdf#page=40)
-uses hours for its PET example without directly identifying this bundled object.
-Even though the actual file has coordinates 0,168,...,1176, hours would be an attribution
-inference. Leave `dose_unit` and `exposure_time_h` empty and exclude these rows from models.
+identifies UV-stabilized film and ASTM G154 Cycle 4 UV/moisture exposure, but the package
+does not state `Time` units. The unit, grade and cycle conditions come from the originating
+study (accessed 2026-12-16):
+
+- [Gok, Fagerholm, French, Bruckman (2019), *Temporal evolution and pathway models of
+  poly(ethylene-terephthalate) degradation under multi-factor accelerated weathering
+  exposures*, PLoS ONE 14(2): e0212258](https://doi.org/10.1371/journal.pone.0212258),
+  CC BY 4.0. Its authors overlap the vignette authors (A. Gok, L. S. Bruckman, R. H. French),
+  and it reports netSEM pathway models over the same variables: fundamental absorption
+  edge at 312 nm, UV-stabilizer bleaching at 340 nm and the 975 cm^-1 crystallinity band.
+- Time unit, quoted: "The total exposure time was 1176 hours for each exposure and step-wise
+  evaluations were performed on all samples every 168 hours for seven steps." Seven samples
+  per grade were assigned to each exposure, and "one sample from each grade was withdrawn
+  from further exposure at each exposure step".
+- Independent structural check: the file has exactly 7, 7, 6, 5, 4, 3, 2, 1 readings at
+  0, 168, ..., 1176, which is what that withdrawal design produces (35 rows).
+- Grade: the study's UV-stabilized grade is Dupont-Teijin Tetoron HB3, 50 um. The
+  [2017 companion paper](https://doi.org/10.1371/journal.pone.0177614) (S1 Appendix, single
+  NMR sample) reports a 1.5 wt% benzoxazinone UV absorber (Cyasorb UV 3638).
+- Conditions: the package's "UV light and moisture" matches the study's CyclicQUV exposure,
+  ASTM G154 Cycle 4: 8 h UVA-340 at 1.55 W/m2 at 340 nm and 70 deg C, then 4 h condensing
+  humidity at 50 deg C in the dark.
+
+`dose` and `exposure_time_h` therefore hold elapsed hours (unit `h`). Like the backsheet
+hours, these are a time-based stress proxy, not radiant energy dose. No radiant dose is computed.
+
+Neither paper publishes row-level measurements. Their supporting files (checked 2026-12-16)
+are PDF appendices (composition, statistical methods, fitted coefficients, DSC, molecular
+weight, end groups) and TIFF figures. The other grades and exposures in those studies are
+therefore **not** available as data. Fitted equations are never used to generate values, and
+no figures were digitized.
 
 **PET backsheet:** `YI`, `oxidation`, `hydrolysis`, `crystallization`.
 The [backsheet vignette](https://cran.r-project.org/web/packages/netSEM/vignettes/Backsheet.html)
@@ -54,7 +80,8 @@ Other property units are not stated explicitly and remain empty. `YI` is the sou
 yellowness index; the other properties are source-defined spectroscopy metrics, not
 tensile strength, haze or other unmeasured engineering properties.
 
-No file supplies specimen IDs, commercial grades or measurement test standards.
+No file supplies specimen IDs or measurement test standards. Only the PET film grade is
+known, and it comes from the originating study rather than the package.
 ASTM G154 is retained as an exposure condition, not mislabelled as a property test standard.
 Known UV stabilizer presence is qualitative context, not a complete additive formulation.
 Same-dose rows may be replicates or repeated/paired readings; independence cannot be verified.

@@ -38,6 +38,7 @@ def load_records(archive: Path, manifest: dict):
                         continue
                     row = dict.fromkeys(COLUMNS, "")
                     row.update(source_id=meta["source_id"], material=meta["material"],
+                               grade=meta.get("grade", ""),
                                exposure_type=meta["exposure_type"],
                                exposure_conditions=meta["exposure_conditions"],
                                dose="" if pd.isna(axis) else repr(float(axis)),

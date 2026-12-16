@@ -52,13 +52,20 @@ def test_nonmatching_conditions_and_high_dose_flag_out_of_range(app):
     assert any("OUT OF RANGE" in error.value and "training range" in error.value for error in app.error)
 
 
-@pytest.mark.parametrize("material", ["PET film", "PMMA acrylic"])
-def test_unavailable_materials_explain_exclusion(app, material):
-    _select(app, "Material").select(material).run()
+def test_unavailable_material_explains_exclusion(app):
+    _select(app, "Material").select("PMMA acrylic").run()
     assert not app.exception
     assert any("Prediction unavailable" in error.value for error in app.error)
     assert any("dose unit unreported" in element.value for element in app.markdown)
     assert not app.metric
+
+
+def test_pet_film_predicts_in_hours(app):
+    _select(app, "Material").select("PET film").run()
+    assert not app.exception
+    assert not any("Prediction unavailable" in error.value for error in app.error)
+    assert app.metric
+    assert len(app.dataframe[0].value) == 2
 
 
 def test_all_models_can_be_selected_without_refitting(app):

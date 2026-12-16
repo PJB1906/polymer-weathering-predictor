@@ -1,13 +1,13 @@
 field,missing_rows,total_rows,missing_share
 source_id,0,2400,0.0
 material,0,2400,0.0
-grade,2400,2400,1.0
+grade,2225,2400,0.9270833333333334
 specimen_id,2400,2400,1.0
 exposure_type,0,2400,0.0
 exposure_conditions,1785,2400,0.74375
-exposure_time_h,1960,2400,0.8166666666666667
+exposure_time_h,1785,2400,0.74375
 dose,0,2400,0.0
-dose_unit,1960,2400,0.8166666666666667
+dose_unit,1785,2400,0.74375
 property,0,2400,0.0
 value,0,2400,0.0
 unit,2290,2400,0.9541666666666667

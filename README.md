@@ -58,9 +58,16 @@ actual file contents and metadata gaps. Original package source and licence text
 
 | Material | Measurement rows | Prediction status |
 |---|---:|---|
-| PET film | 175 | Archived/analysed; Time unit unreported in package, no prediction |
+| PET film | 175 | Five properties, ASTM G154 Cycle 4 cyclic QUV, 0–1176 h at 8 levels; screening estimates |
 | PMMA acrylic | 1,785 | Archived/analysed; irradiation unit and row-level conditions unresolved, no prediction |
 | PET backsheet | 440 | Four source-defined properties, damp heat only, 0–1500 h; unreliable screening estimates |
+
+PET film is UV-stabilized Tetoron HB3 under cyclic UV and condensation (ASTM G154 Cycle 4).
+The package omits the `Time` unit. Hours come from the originating study,
+[Gok et al. 2019](https://doi.org/10.1371/journal.pone.0212258), and are cross-checked against
+the file's 7-sample, one-withdrawn-per-step design (see [SOURCES.md](data/SOURCES.md)).
+Properties are `YI`, plus UV-Vis (`FundAbsEdge`, `UVStabBleaching`) and FTIR
+(`Crystallization`, `ChainScission`) metrics. Haze is not in the public file.
 
 Backsheet data describe a PET/PET/EVA laminate at **85 deg C, 85% RH, no irradiance**.
 The modeled exposure coordinate is hours as a damp-heat stress proxy, not radiation dose.
@@ -78,9 +85,10 @@ Five fixed model families are compared per eligible cohort: linear regression,
 SciPy power law, random forest, gradient boosting and Gaussian process. No test-based
 tuning or model ranking occurs; the app defaults to the predeclared linear baseline.
 
-Whole exposure levels are held out. Interpolation tests 1000 h (12 readings) after
-training on 0/500/1500 h; extrapolation independently tests 1500 h (32 readings) after
-training on 0/500/1000 h. Each protocol tests **one** dose level. Fitting and all learned
+Whole exposure levels are held out. For the backsheet, interpolation tests 1000 h
+(12 readings) after training on 0/500/1500 h, and extrapolation tests 1500 h (32 readings)
+after training on 0/500/1000 h. For PET film, interpolation tests 168 and 1008 h (9 readings),
+and extrapolation tests 1008 and 1176 h (only 3 readings). Fitting and all learned
 scaling use only the corresponding training subset. The two protocols use different
 fits; their holdouts are not a single untouched test set.
 
@@ -94,7 +102,8 @@ user reports different conditions. `UNRELIABLE` means either held-out protocol o
 the same-dose within-10% share is unavailable or below the declared **80%** warning
 threshold. This threshold does not redefine the ±10% target. Same-dose spread is a
 replicate proxy because specimen identities are unknown. All four backsheet properties
-fall below that threshold. A near-zero prediction also shows the absolute-error warning.
+fall below that threshold. PET film same-dose shares are 94–100%, so its warnings depend on
+the held-out scores of the selected model. A near-zero prediction also shows the absolute-error warning.
 
 ## Individual commands and files
 
@@ -134,13 +143,16 @@ and app interactions. Invented fixtures exist only in `tests/`.
 ## Limitations and remaining data needs
 
 Public data only; few materials; **no complete formulation or additive information**.
-The PET film is described as UV-stabilized, but additive concentration and commercial
-formulation remain unknown. Missing specimen IDs prevent specimen-independent tests.
-Four dose levels and one held-out level per protocol are weak validation, even when
-many rows share a dose. Performance does not transfer to outdoor conditions, other
-temperatures/humidities, grades, additives or unmeasured properties.
+For PET film, only the grade and a single-sample NMR identification of its UV absorber
+are known; the full commercial formulation is not. Missing specimen IDs prevent
+specimen-independent tests. One or two held-out levels per protocol are weak validation,
+especially PET film extrapolation with 3 readings. Several PET film metrics change little
+relative to their magnitude, so ±10% relative accuracy is lenient for them. Performance does
+not transfer to outdoor conditions, other temperatures/humidities, grades, additives or
+unmeasured properties. The originating PET studies also measured other grades, exposures
+and haze, but published no row-level data, so those are not included.
 
-PET-film and PMMA prediction remain unavailable until source units/conditions are
+PMMA prediction remains unavailable until its irradiation unit and conditions are
 established. More licensed datasets with confirmed units, specimen identifiers and
 exposure levels are needed to test and improve the ±10% target. No missing measurements
 or metadata are guessed to make the demonstration appear complete.

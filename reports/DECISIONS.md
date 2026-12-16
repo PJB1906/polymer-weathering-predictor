@@ -109,3 +109,27 @@
   artifacts remain excluded by `.gitignore`.
 - The publication update changes documentation only. The implementation's verified
   boundary remains the recorded fresh-clone rebuild and 78 passing tests.
+
+## Step 1 of the extension plan: PET film unit — 2026-12-16
+
+- This revises the Phase 2 decision not to infer PET film `Time` units from related articles.
+  The unit is now taken from the **originating study**, not inferred from the step size.
+  [Gok et al. 2019, PLoS ONE e0212258](https://doi.org/10.1371/journal.pone.0212258) (CC BY 4.0)
+  shares authors with the netSEM PET vignette, reports netSEM models over the same variables,
+  and states 168-hour steps to 1176 hours. The project brief names this group's published
+  PET studies as candidate sources.
+- Independent check: the readings per level (7,7,6,5,4,3,2,1) match the study's design of seven
+  samples with one withdrawn per step. No measurement value was changed.
+- Recorded grade (Tetoron HB3, UV-stabilized) and CyclicQUV conditions (ASTM G154 Cycle 4) from the
+  same study. The exposure coordinate stays in hours as a stress proxy; no radiant dose is computed.
+- Checked supporting files of Gok et al. 2017 (S1–S7) and 2019 (S1–S4 appendices, S1–S10 figures):
+  no row-level measurements. Fitted coefficients are not used to generate data, and no figures are
+  digitized. The other grades and exposures in those studies remain unavailable.
+- Effect: the five PET film properties become eligible (35 rows, 8 levels each). Splits follow the
+  unchanged rule: interpolation holds out 168 and 1008 h (9 readings); extrapolation holds out
+  1008 and 1176 h (3 readings). Backsheet metrics are byte-identical to the previous run.
+- Observation, not tuning: several PET film properties vary little relative to their magnitude
+  (for example ChainScission 1.06–1.27), so the ±10% relative criterion is lenient for them. A naive
+  constant baseline will be added in the next validation step so that these scores can be judged.
+- The results report is now generated from the actual split assignments instead of fixed text.
+  The EDA step deletes plots orphaned by cohort metadata changes.
