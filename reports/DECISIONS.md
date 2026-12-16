@@ -44,3 +44,15 @@
 - A noise share below 0.80 will trigger the app reliability warning. Current shares
   are YI 0.7273, hydrolysis 0.7091, oxidation 0.3273 and crystallization 0.3273.
 - Executed the EDA notebook (six code cells, zero execution errors); 9 EDA tests passed.
+
+## Phase 4 — 2026-12-16
+
+- Compare the five requested model families using only dose as input, separately
+  for each eligible material/property/exposure/condition/unit/source group.
+- Fix all model specifications in advance (`MODELS.md`); do not search or select
+  models using held-out performance. The app defaults to the linear baseline.
+- Scale inputs/targets only inside each training fit. The power-law exponent has
+  fixed numerical bounds [0.1,5]; the curve is not proof of a physical mechanism.
+- Reuse the interpolation benchmark model for the app unchanged. Do not refit on
+  its held-out rows. The extrapolation protocol has its own independent training
+  subset and artifact; the two protocols are not a single untouched test corpus.
