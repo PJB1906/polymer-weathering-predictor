@@ -98,3 +98,24 @@ def test_deployed_artifact_must_preserve_interpolation_holdout(entry):
 def test_invalid_exposure_values_are_rejected_before_loading(entry, doses):
     with pytest.raises(ValueError, match="finite, nonnegative"):
         predict_values(entry, doses)
+
+
+GOOD_SKILL = {"leave_one_level_out": 0.4, "forward_chaining": 0.2}
+
+
+def test_positive_skill_in_both_schemes_keeps_reliable(entry):
+    assert not assess_prediction(entry, 50, 0.9, cv_skill=GOOD_SKILL)["unreliable"]
+
+
+@pytest.mark.parametrize("scheme", ["leave_one_level_out", "forward_chaining"])
+@pytest.mark.parametrize("skill", [0.0, -0.3, None, float("nan")])
+def test_no_skill_over_baseline_or_missing_skill_makes_unreliable(entry, scheme, skill):
+    skills = dict(GOOD_SKILL, **{scheme: skill})
+    result = assess_prediction(entry, 50, 0.9, cv_skill=skills)
+    assert result["unreliable"]
+    assert any("baseline" in reason for reason in result["reliability_reasons"])
+
+
+def test_skill_rule_never_removes_other_warnings(entry):
+    entry["benchmarks"]["interpolation"]["share_within_10pct"] = 0.2
+    assert assess_prediction(entry, 50, 0.9, cv_skill=GOOD_SKILL)["unreliable"]

@@ -77,3 +77,11 @@ def test_all_models_can_be_selected_without_refitting(app):
             _select(app, "Model").select(name).run()
             assert not app.exception
             assert app.metric or any("Prediction unavailable" in error.value for error in app.error)
+
+
+def test_model_no_better_than_constant_baseline_is_unreliable(app):
+    # Real artifacts: PET film ChainScission barely changes, so a constant guess is as good.
+    _select(app, "Material").select("PET film").run()
+    _select(app, "Property").select("ChainScission").run()
+    assert not app.exception
+    assert any("UNRELIABLE" in w.value and "dose-blind baseline" in w.value for w in app.warning)

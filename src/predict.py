@@ -11,6 +11,9 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 RELIABILITY_THRESHOLD = 0.80
+# A model must beat the dose-blind training-mean baseline (skill > 0) in both schemes.
+MIN_SKILL = 0.0
+CV_SCHEMES = ("leave_one_level_out", "forward_chaining")
 
 
 def load_catalog(path: Path | str = ROOT / "reports/models/catalog.json") -> dict:
@@ -50,10 +53,31 @@ def _share(value) -> float | None:
     return number if math.isfinite(number) and 0 <= number <= 1 else None
 
 
+def load_cv_skill(path: Path | str = ROOT / "reports/cv_metrics.csv") -> dict:
+    """Map (group_id, model) -> {scheme: skill vs constant baseline}; empty if not generated."""
+    import pandas as pd
+
+    path = Path(path)
+    if not path.is_file():
+        return {}
+    frame = pd.read_csv(path)
+    skills: dict = {}
+    for row in frame.itertuples():
+        value = row.mae_skill_vs_baseline
+        skills.setdefault((row.group_id, row.model), {})[row.scheme] = (
+            None if pd.isna(value) else float(value))
+    return skills
+
+
 def assess_prediction(entry: dict, dose: float, noise_floor: float | None,
                       conditions_match: bool = True, prediction: float | None = None,
-                      threshold: float = RELIABILITY_THRESHOLD) -> dict:
-    """Apply declared range, reliability and near-zero flags without model fitting."""
+                      threshold: float = RELIABILITY_THRESHOLD, cv_skill: dict | None = None) -> dict:
+    """Apply declared range, reliability and near-zero flags without model fitting.
+
+    When ``cv_skill`` is given ({scheme: skill}), a model that does not beat the constant
+    dose-blind baseline (skill <= MIN_SKILL) in either cross-validation scheme, or whose
+    skill is missing, is unreliable: its ±10% hits would not reflect dose dependence.
+    """
     dose = float(dose)
     if not math.isfinite(dose) or dose < 0:
         raise ValueError("Exposure input must be finite and nonnegative.")
@@ -79,6 +103,16 @@ def assess_prediction(entry: dict, dose: float, noise_floor: float | None,
         warnings = benchmark.get("fit_warnings")
         if warnings:
             cautions.append(f"{protocol.capitalize()} fitting warning: {warnings}")
+    if cv_skill is not None:
+        for scheme in CV_SCHEMES:
+            skill = cv_skill.get(scheme)
+            label = scheme.replace("_", "-")
+            if skill is None or not math.isfinite(skill):
+                reliability_reasons.append(f"Cross-validation skill ({label}) against the constant baseline is unavailable.")
+            elif skill <= MIN_SKILL:
+                reliability_reasons.append(
+                    f"Does not beat a constant, dose-blind baseline in {label} cross-validation "
+                    f"(skill {skill:+.2f}); its accuracy does not come from the dose.")
     noise = _share(noise_floor)
     if noise is None:
         reliability_reasons.append("The same-dose replicate-proxy share is unavailable.")

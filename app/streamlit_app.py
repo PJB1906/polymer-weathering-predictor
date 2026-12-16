@@ -76,7 +76,9 @@ def main():
     import numpy as np
     import pandas as pd
     from src.models import DEFAULT_MODEL, MODEL_NAMES
-    from src.predict import RELIABILITY_THRESHOLD, assess_prediction, load_catalog, predict_values
+    from src.predict import (
+        MIN_SKILL, RELIABILITY_THRESHOLD, assess_prediction, load_catalog, load_cv_skill, predict_values,
+    )
 
     try:
         catalog = load_catalog(paths["catalog"])
@@ -84,6 +86,9 @@ def main():
         assignments = pd.read_csv(paths["assignments"], keep_default_na=False)
         with closing(sqlite3.connect(paths["database"])) as connection:
             measurements = pd.read_sql_query("SELECT * FROM measurements", connection)
+        all_skills = load_cv_skill(ROOT / "reports/cv_metrics.csv")
+        cv_path = ROOT / "reports/cv_metrics.csv"
+        cv_metrics = pd.read_csv(cv_path) if cv_path.is_file() else pd.DataFrame()
     except (OSError, ValueError, sqlite3.Error) as exc:
         st.error(f"Could not read prediction artifacts: {exc}")
         st.info("Run `python -m src.pipeline` to reproduce the database and models.")
@@ -149,6 +154,19 @@ def main():
     noise_text = f"{noise_floor:.1%}" if noise_floor is not None else "unavailable"
     st.write(f"Same-dose replicate-proxy share within +/-10% of the group median: **{noise_text}**.")
     st.caption(f"Reliability threshold: {RELIABILITY_THRESHOLD:.0%} for each held-out protocol and the same-dose share. Missing evidence also triggers unreliable. Specimen identities are unreported, so same-dose spread is only a replicate proxy.")
+    cv_skill = all_skills.get((cohort, model_name), {})
+    st.subheader("Cross-validation across all exposure levels")
+    if len(cv_metrics):
+        rows = cv_metrics[(cv_metrics["group_id"] == cohort) & (cv_metrics["model"].isin([model_name, "constant_baseline"]))]
+        st.dataframe(pd.DataFrame({
+            "Scheme": rows["scheme"].str.replace("_", " "), "Model": rows["model"],
+            "Folds": rows["n_folds"], "Test points": rows["n_test"],
+            "Within +/-10%": rows["share_within_10pct"].map(lambda x: "unavailable" if pd.isna(x) else f"{x:.1%}"),
+            "MAE": rows["mae"], "Skill vs baseline": rows["mae_skill_vs_baseline"].round(2),
+        }), hide_index=True, width="stretch")
+    else:
+        st.info("Cross-validation results are unavailable. Run `python -m src.pipeline`.")
+    st.caption(f"The model must also beat a constant, dose-blind baseline (skill > {MIN_SKILL:g}) in both schemes; otherwise its ±10% hits do not show dose dependence and it is marked unreliable.")
     try:
         measured = _match(measurements, group)
         grid = np.linspace(0, max(float(measured["dose"].max()), float(dose), float(entry["training_max"])), 250)
@@ -156,7 +174,7 @@ def main():
         predicted = predict_values(entry, combined, ROOT / "reports/models")
         value = float(predicted[0])
     except (OSError, ValueError, RuntimeError) as exc:
-        assessment = assess_prediction(entry, dose, noise_floor, matches)
+        assessment = assess_prediction(entry, dose, noise_floor, matches, cv_skill=cv_skill)
         if assessment["out_of_range"]:
             st.error("OUT OF RANGE — " + " ".join(assessment["range_reasons"]))
         if assessment["unreliable"]:
@@ -164,7 +182,7 @@ def main():
         st.error(f"Prediction unavailable: {exc}")
         st.info("Run `python -m src.pipeline` to rebuild the saved artifacts.")
         return
-    assessment = assess_prediction(entry, dose, noise_floor, matches, value)
+    assessment = assess_prediction(entry, dose, noise_floor, matches, value, cv_skill=cv_skill)
     st.metric("Predicted property value", f"{value:.6g}")
     st.write("Model used: " + MODEL_LABELS[model_name])
     if assessment["out_of_range"]:
