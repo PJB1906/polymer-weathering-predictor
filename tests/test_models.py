@@ -141,3 +141,28 @@ def test_isotonic_direction_from_training_and_flat_outside_range(sign):
 def test_monotone_models_reject_too_few_levels(name):
     with pytest.raises(ValueError, match="three distinct"):
         make_model(name).fit([[0.0], [0.0], [1.0]], [1.0, 1.0, 2.0])
+
+
+def test_absolute_tolerances_from_training_only():
+    from src.evaluate import absolute_tolerances
+    x = [0, 0, 0, 100, 100, 200]
+    y = [1.0, 2.0, 3.0, 5.0, 7.0, 11.0]
+    tol = absolute_tolerances(x, y)
+    assert tol["range_tolerance"] == pytest.approx(0.10 * (11.0 - 1.0))
+    # Pooled within-level SD: level 0 SS=2 (dof 2), level 100 SS=2 (dof 1) -> sqrt(4/3).
+    assert tol["noise_tolerance"] == pytest.approx(2.0 * np.sqrt(4.0 / 3.0))
+
+
+def test_absolute_tolerances_unavailable_cases():
+    from src.evaluate import absolute_tolerances
+    assert absolute_tolerances([0, 1, 2], [1.0, 2.0, 3.0])["noise_tolerance"] is None  # no replicates
+    assert absolute_tolerances([0, 0, 1], [2.0, 2.0, 2.0])["range_tolerance"] is None  # no change
+
+
+def test_secondary_metrics_handle_near_zero_values():
+    tolerances = {"range_tolerance": 0.5, "noise_tolerance": None}
+    result = error_metrics([0.0, 0.01, 3.0], [0.2, -0.6, 3.2], threshold=0.1, tolerances=tolerances)
+    # Relative share skips the two near-zero readings; the range tolerance judges all three.
+    assert result["n_relative"] == 1 and result["share_within_10pct"] == 1.0
+    assert result["share_within_range_tol"] == pytest.approx(2 / 3)
+    assert result["share_within_noise_tol"] is None

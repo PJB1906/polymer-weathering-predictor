@@ -74,7 +74,44 @@ def near_zero_threshold(y_train) -> float:
     return max(1e-12, NEAR_ZERO_TRAIN_MEDIAN_FRACTION * float(np.median(np.abs(y_train))))
 
 
-def error_metrics(y_true, y_pred, threshold: float) -> dict:
+RANGE_TOLERANCE_FRACTION = 0.10
+NOISE_TOLERANCE_MULTIPLIER = 2.0
+
+
+def absolute_tolerances(x_train, y_train) -> dict:
+    """Secondary absolute tolerances, learned from training rows only.
+
+    * range: 10% of the training value range (max - min), the ±10% target scaled to how
+      much the property actually changes, so it is not distorted near zero.
+    * noise: 2 x pooled within-level standard deviation of training replicates, i.e. as close
+      as a repeat measurement. None when no training level has two or more readings.
+    """
+    x = np.asarray(x_train, dtype=float).reshape(-1)
+    y = np.asarray(y_train, dtype=float).reshape(-1)
+    if x.shape != y.shape or y.size == 0 or not np.isfinite(y).all():
+        raise ValueError("tolerances need equally sized finite training arrays")
+    span = float(y.max() - y.min())
+    numerator, dof = 0.0, 0
+    for level in np.unique(x):
+        values = y[x == level]
+        if values.size >= 2:
+            numerator += float(np.sum((values - values.mean()) ** 2))
+            dof += values.size - 1
+    pooled_sd = math.sqrt(numerator / dof) if dof else None
+    return {
+        "range_tolerance": RANGE_TOLERANCE_FRACTION * span if span > 0 else None,
+        "noise_tolerance": NOISE_TOLERANCE_MULTIPLIER * pooled_sd if pooled_sd else None,
+    }
+
+
+def within_tolerances(absolute_error: float, tolerances: dict) -> dict:
+    """Per-reading flags for the secondary tolerances; None when a tolerance is unavailable."""
+    return {f"within_{name}_tol": (None if not tolerances.get(f"{name}_tolerance")
+                                   else bool(absolute_error <= tolerances[f"{name}_tolerance"]))
+            for name in ("range", "noise")}
+
+
+def error_metrics(y_true, y_pred, threshold: float, tolerances: dict | None = None) -> dict:
     actual, prediction = np.asarray(y_true, dtype=float), np.asarray(y_pred, dtype=float)
     if actual.size == 0 or actual.shape != prediction.shape:
         raise ValueError("metrics require equally sized nonempty actual and predicted arrays")
@@ -83,7 +120,13 @@ def error_metrics(y_true, y_pred, threshold: float) -> dict:
     absolute = np.abs(prediction - actual)
     relative_ok = np.abs(actual) > threshold
     n_relative = int(relative_ok.sum())
-    return {
+    secondary = {}
+    if tolerances is not None:
+        for name in ("range", "noise"):
+            tol = tolerances.get(f"{name}_tolerance")
+            secondary[f"{name}_tolerance"] = tol
+            secondary[f"share_within_{name}_tol"] = float(np.mean(absolute <= tol)) if tol else None
+    return {**secondary,
         "n_test": int(actual.size),
         "n_relative": n_relative,
         "n_near_zero": int((~relative_ok).sum()),
@@ -160,6 +203,7 @@ def run_evaluation(data: pd.DataFrame, eligibility: pd.DataFrame, output_dir: Pa
         for protocol in ("interpolation", "extrapolation"):
             train_idx, test_idx = dose_split(x.reshape(-1), protocol)
             threshold = near_zero_threshold(y[train_idx])
+            tolerances = absolute_tolerances(x[train_idx], y[train_idx])
             train_range = {
                 "train_min": float(x[train_idx].min()), "train_max": float(x[train_idx].max()),
                 "n_train": len(train_idx), "train_dose_levels": len(np.unique(x[train_idx])),
@@ -176,7 +220,7 @@ def run_evaluation(data: pd.DataFrame, eligibility: pd.DataFrame, output_dir: Pa
                 row = {"group_id": gid, **metadata, "protocol": protocol, "model": name, **train_range}
                 try:
                     model, predicted, fit_warnings = _fit_predict(name, x[train_idx], y[train_idx], x[test_idx])
-                    row.update(error_metrics(y[test_idx], predicted, threshold))
+                    row.update(error_metrics(y[test_idx], predicted, threshold, tolerances))
                     row.update(status="ok", error="", fit_warnings=" | ".join(fit_warnings))
                     artifact = artifact_dir / f"{gid}_{name}_{protocol}.joblib"
                     joblib.dump(model, artifact)
@@ -192,6 +236,7 @@ def run_evaluation(data: pd.DataFrame, eligibility: pd.DataFrame, output_dir: Pa
                             "near_zero": near_zero,
                             "relative_error": None if near_zero else ae / abs(actual),
                             "within_10pct": None if near_zero else ae <= RELATIVE_TOLERANCE * abs(actual),
+                            **within_tolerances(ae, tolerances),
                         })
                 except Exception as exc:  # A failed model is evidence, never silently omitted.
                     row.update(
@@ -201,6 +246,8 @@ def run_evaluation(data: pd.DataFrame, eligibility: pd.DataFrame, output_dir: Pa
                         n_near_zero=int((np.abs(y[test_idx]) <= threshold).sum()),
                         near_zero_threshold=threshold,
                         share_within_10pct=None, mae=None, rmse=None, benchmark_artifact="",
+                        range_tolerance=tolerances["range_tolerance"], share_within_range_tol=None,
+                        noise_tolerance=tolerances["noise_tolerance"], share_within_noise_tol=None,
                     )
                 metric_rows.append(row)
                 benchmark[name][protocol] = {k: v for k, v in row.items() if k not in GROUP_COLUMNS}

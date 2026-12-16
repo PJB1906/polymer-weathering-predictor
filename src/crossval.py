@@ -22,7 +22,8 @@ import numpy as np
 import pandas as pd
 
 from src.evaluate import (
-    RELATIVE_TOLERANCE, _fit_predict, eligible_measurements, group_id, near_zero_threshold,
+    RELATIVE_TOLERANCE, _fit_predict, absolute_tolerances, eligible_measurements, group_id,
+    near_zero_threshold, within_tolerances,
 )
 from src.models import BASELINE_MODEL, GROUP_COLUMNS, MODEL_NAMES
 
@@ -61,11 +62,19 @@ def level_folds(doses, scheme: str):
         yield float(level), train_idx, test_idx
 
 
+def _flag_share(flags) -> float | None:
+    """Share of True among available flags; None if every fold lacked that tolerance."""
+    if flags is None:
+        return None
+    known = flags.dropna()
+    return float(known.astype(bool).mean()) if len(known) else None
+
+
 def summarize_predictions(frame: pd.DataFrame) -> dict:
     """Pool fold predictions; each reading carries its own fold's near-zero flag."""
     if frame.empty:
-        return {"n_test": 0, "n_relative": 0, "n_near_zero": 0,
-                "share_within_10pct": None, "mae": None, "rmse": None}
+        return {"n_test": 0, "n_relative": 0, "n_near_zero": 0, "share_within_10pct": None,
+                "share_within_range_tol": None, "share_within_noise_tol": None, "mae": None, "rmse": None}
     error = frame["predicted"] - frame["actual"]
     relative = frame.loc[~frame["near_zero"]]
     return {
@@ -73,6 +82,8 @@ def summarize_predictions(frame: pd.DataFrame) -> dict:
         "n_relative": int(len(relative)),
         "n_near_zero": int(frame["near_zero"].sum()),
         "share_within_10pct": float(relative["within_10pct"].astype(bool).mean()) if len(relative) else None,
+        **{f"share_within_{name}_tol": _flag_share(frame.get(f"within_{name}_tol"))
+           for name in ("range", "noise")},
         "mae": float(error.abs().mean()),
         "rmse": float(np.sqrt(np.mean(error ** 2))),
     }
@@ -91,6 +102,7 @@ def run_crossval(data: pd.DataFrame, eligibility: pd.DataFrame, output_dir: Path
         for scheme in SCHEMES:
             for level, train_idx, test_idx in level_folds(x.reshape(-1), scheme):
                 threshold = near_zero_threshold(y[train_idx])
+                tolerances = absolute_tolerances(x[train_idx], y[train_idx])
                 for name in CV_MODELS:
                     fold = {"group_id": gid, **metadata, "scheme": scheme, "model": name,
                             "test_level": level, "n_train": len(train_idx), "n_test": len(test_idx),
@@ -114,6 +126,7 @@ def run_crossval(data: pd.DataFrame, eligibility: pd.DataFrame, output_dir: Path
                             "actual": actual, "predicted": float(pred), "absolute_error": ae,
                             "near_zero": near_zero,
                             "within_10pct": None if near_zero else ae <= RELATIVE_TOLERANCE * abs(actual),
+                            **within_tolerances(ae, tolerances),
                         })
     predictions = pd.DataFrame(predictions)
     folds = pd.DataFrame(folds)
