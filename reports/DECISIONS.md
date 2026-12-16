@@ -204,7 +204,9 @@
     single-reading scatter). It is undefined without replicates.
 - Findings (reported, not acted on):
   - PET film YI interpolation (leave one level out) is within 10% of range for 93–100% of readings
-    across models, but extrapolation is 0–27%.
+    with linear, power-law, Gaussian-process, first-order and isotonic models (37–41% for random
+    forest and gradient boosting; 30% for the baseline). Extrapolation is 0–27% for every model.
+    (Corrected: an earlier version of this entry said 93–100% across all models.)
   - PET film ChainScission is within 10% of range for only about 33% of readings, the same as the
     constant baseline. This confirms that its relative ±10% passes were not informative.
   - Backsheet crystallization, hydrolysis and oxidation: the constant baseline is within replicate

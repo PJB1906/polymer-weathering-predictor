@@ -10,7 +10,8 @@ only 10 of 63 deployed model/property combinations pass every reliability check,
 them PET film spectroscopy metrics (crystallinity, UV absorption edge, UV-stabilizer
 bleaching). On relative ±10%, yellowness index fails for every model. Judged instead by
 ±10% of its training range, PET film yellowness meets the target when interpolating (93–100% of
-held-out readings) but not when extrapolating. For several backsheet properties, scatter between
+held-out readings for the curve-based models and the Gaussian process; 37–41% for the tree
+models) but not when extrapolating. For several backsheet properties, scatter between
 repeat readings is as large as the dose effect. Read the
 [actual results, including every benchmark](reports/RESULTS.md) before using a prediction.
 A screening estimate is not a replacement for physical testing.
