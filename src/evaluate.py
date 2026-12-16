@@ -112,16 +112,11 @@ def _fit_predict(name, x_train, y_train, x_test):
     return model, prediction, messages
 
 
-def run_evaluation(data: pd.DataFrame, eligibility: pd.DataFrame, output_dir: Path) -> dict:
-    """Write benchmark evidence; deploy the interpolation-trained artifact unchanged.
+def eligible_measurements(data: pd.DataFrame, eligibility: pd.DataFrame) -> pd.DataFrame:
+    """Return measurements of eligible cohorts only, with numeric dose and value.
 
     Eligibility is a source/data sufficiency gate, never a performance gate.
-    All hyperparameters and both split policies are declared above before fitting.
     """
-    output_dir = Path(output_dir)
-    output_dir.mkdir(parents=True, exist_ok=True)
-    artifact_dir = output_dir / "models"
-    artifact_dir.mkdir(parents=True, exist_ok=True)
     data = data.copy()
     eligibility = eligibility.copy()
     for column in GROUP_COLUMNS:
@@ -140,6 +135,19 @@ def run_evaluation(data: pd.DataFrame, eligibility: pd.DataFrame, output_dir: Pa
     selected["value"] = pd.to_numeric(selected["value"], errors="raise")
     if not np.isfinite(selected[["dose", "value"]].to_numpy(dtype=float)).all():
         raise ValueError("eligible data must have finite doses and measurements")
+    return selected
+
+
+def run_evaluation(data: pd.DataFrame, eligibility: pd.DataFrame, output_dir: Path) -> dict:
+    """Write benchmark evidence; deploy the interpolation-trained artifact unchanged.
+
+    All hyperparameters and both split policies are declared above before fitting.
+    """
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    artifact_dir = output_dir / "models"
+    artifact_dir.mkdir(parents=True, exist_ok=True)
+    selected = eligible_measurements(data, eligibility)
     metric_rows, predictions, assignments, catalog_entries = [], [], [], []
 
     for key, group in selected.groupby(GROUP_COLUMNS, sort=True, dropna=False):

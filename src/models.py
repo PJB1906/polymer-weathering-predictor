@@ -4,6 +4,7 @@ from __future__ import annotations
 import numpy as np
 from scipy.optimize import least_squares
 from sklearn.base import BaseEstimator, RegressorMixin
+from sklearn.dummy import DummyRegressor
 from sklearn.ensemble import GradientBoostingRegressor, RandomForestRegressor
 from sklearn.gaussian_process import GaussianProcessRegressor
 from sklearn.gaussian_process.kernels import ConstantKernel, RBF, WhiteKernel
@@ -17,6 +18,9 @@ GROUP_COLUMNS = [
 ]
 MODEL_NAMES = ("linear", "power_law", "random_forest", "gradient_boosting", "gaussian_process")
 DEFAULT_MODEL = "linear"
+# Reference only: predicts the training mean, ignoring dose. Used to judge whether a model's
+# ±10% hits reflect learned dose dependence or merely a property that barely changes.
+BASELINE_MODEL = "constant_baseline"
 
 
 class PowerLawRegressor(RegressorMixin, BaseEstimator):
@@ -73,6 +77,8 @@ class PowerLawRegressor(RegressorMixin, BaseEstimator):
 
 
 def make_model(name: str):
+    if name == BASELINE_MODEL:
+        return DummyRegressor(strategy="mean")
     if name == "linear":
         return make_pipeline(StandardScaler(), LinearRegression())
     if name == "power_law":
@@ -102,4 +108,5 @@ MODEL_SPECIFICATIONS = {
     "random_forest": "200 trees; min_samples_leaf=2; random_state=42; n_jobs=1; otherwise sklearn defaults",
     "gradient_boosting": "100 estimators; learning_rate=.05; max_depth=2; min_samples_leaf=2; random_state=42",
     "gaussian_process": "train-only StandardScaler and normalize_y; Constant*RBF+WhiteKernel; 0 optimizer restarts; random_state=42",
+    BASELINE_MODEL: "Reference only: sklearn DummyRegressor(strategy='mean'); predicts the training mean for every dose",
 }
