@@ -1,0 +1,15 @@
+source_id,material,property,exposure_type,exposure_conditions,dose_unit,unit,figure
+netsem_0_7_0_acrylic,PMMA acrylic,IAD1,photodegradation,,,,figures/dose_732508fbdaf6.png
+netsem_0_7_0_acrylic,PMMA acrylic,IAD2,photodegradation,,,,figures/dose_42a9224aafb8.png
+netsem_0_7_0_acrylic,PMMA acrylic,IAD2p,photodegradation,,,,figures/dose_0b20caea8951.png
+netsem_0_7_0_acrylic,PMMA acrylic,IAD3,photodegradation,,,,figures/dose_ec6743f0f6c3.png
+netsem_0_7_0_acrylic,PMMA acrylic,YI,photodegradation,,,,figures/dose_705f2ed820b9.png
+netsem_0_7_0_backsheet,PET backsheet,YI,damp heat,85 deg C; 85% RH; no irradiance; PET/PET/EVA laminate,h,,figures/dose_c2aaa0d769e8.png
+netsem_0_7_0_backsheet,PET backsheet,crystallization,damp heat,85 deg C; 85% RH; no irradiance; PET/PET/EVA laminate,h,ratio,figures/dose_9137697e9b1f.png
+netsem_0_7_0_backsheet,PET backsheet,hydrolysis,damp heat,85 deg C; 85% RH; no irradiance; PET/PET/EVA laminate,h,,figures/dose_8d5f4e25a078.png
+netsem_0_7_0_backsheet,PET backsheet,oxidation,damp heat,85 deg C; 85% RH; no irradiance; PET/PET/EVA laminate,h,,figures/dose_68d4e3fbf3ef.png
+netsem_0_7_0_pet,PET film,ChainScission,UV/moisture,ASTM G154 Cycle 4; UV-stabilized PET film,,,figures/dose_fa68c6606166.png
+netsem_0_7_0_pet,PET film,Crystallization,UV/moisture,ASTM G154 Cycle 4; UV-stabilized PET film,,,figures/dose_aab6d3a810b5.png
+netsem_0_7_0_pet,PET film,FundAbsEdge,UV/moisture,ASTM G154 Cycle 4; UV-stabilized PET film,,,figures/dose_b9123a201c79.png
+netsem_0_7_0_pet,PET film,UVStabBleaching,UV/moisture,ASTM G154 Cycle 4; UV-stabilized PET film,,,figures/dose_02000ea43a03.png
+netsem_0_7_0_pet,PET film,YI,UV/moisture,ASTM G154 Cycle 4; UV-stabilized PET film,,,figures/dose_3307ef088f42.png

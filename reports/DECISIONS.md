@@ -27,3 +27,20 @@
   atol=1e-12 within the same exposure context, without modifying values.
 - The rebuild produced 2,400 measurements (1,785 acrylic, 175 PET film, 440 backsheet).
   No measurement was missing, altered or removed; ambiguous matches are retained.
+
+## Phase 3 — 2026-12-16
+
+- Group strictly by source, material, property, exposure type/conditions, dose unit
+  and property unit. Retain all descriptive outlier flags without deleting records.
+- Minimum modeling feasibility: 12 measured rows, 4 distinct exposure levels, known
+  dose unit and exposure type. These thresholds establish feasibility, not accuracy.
+- Only the four backsheet properties qualify. PET-film and acrylic data stay in EDA
+  but are excluded from models because coordinate units remain unreported.
+- The replicate diagnostic uses same-dose readings with at least two rows, weighted
+  by row count; specimen identities and independence cannot be established.
+- Relative noise scores exclude near-zero medians using max(1e-12, 1% of the cohort
+  median absolute value), with absolute deviations retained. This is descriptive
+  EDA over all data and is never used to fit, tune or select predictive models.
+- A noise share below 0.80 will trigger the app reliability warning. Current shares
+  are YI 0.7273, hydrolysis 0.7091, oxidation 0.3273 and crystallization 0.3273.
+- Executed the EDA notebook (six code cells, zero execution errors); 9 EDA tests passed.
