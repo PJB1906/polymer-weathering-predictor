@@ -129,6 +129,47 @@ def run_intervals(data: pd.DataFrame, eligibility: pd.DataFrame, output_dir: Pat
     return summary
 
 
+def deployed_halfwidths(data: pd.DataFrame, eligibility: pd.DataFrame, output_dir: Path) -> pd.DataFrame:
+    """Conformal 90% half-width for each deployed (interpolation-trained) app model.
+
+    Calibration uses leave-one-level-out *within the deployed model's training rows only*,
+    so the interpolation held-out level stays untouched. Too few levels or residuals is
+    recorded as unavailable, never filled in.
+    """
+    from src.evaluate import dose_split
+
+    selected = eligible_measurements(data, eligibility)
+    rows = []
+    for key, group in selected.groupby(GROUP_COLUMNS, sort=True, dropna=False):
+        group = group.sort_values(["dose", "record_id"], kind="stable").reset_index(drop=True)
+        gid = group_id(key)
+        x = group[["dose"]].to_numpy(dtype=float)
+        y = group["value"].to_numpy(dtype=float)
+        train, _ = dose_split(x.reshape(-1), "interpolation")
+        levels = len(np.unique(x[train]))
+        for name in MODEL_NAMES:
+            row = {"group_id": gid, "material": key[1], "property": key[2], "model": name,
+                   "calibration": "leave-one-level-out within deployed training rows",
+                   "training_levels": levels, "nominal_coverage": NOMINAL_COVERAGE}
+            try:
+                residuals = inner_residuals(name, x[train], y[train], "leave_one_level_out")
+            except ValueError:
+                rows.append({**row, "n_residuals": 0, "halfwidth": None,
+                             "status": "unavailable: fewer than 4 training levels"})
+                continue
+            except Exception as exc:
+                rows.append({**row, "n_residuals": 0, "halfwidth": None,
+                             "status": f"failed: {type(exc).__name__}"})
+                continue
+            q = conformal_halfwidth(residuals)
+            rows.append({**row, "n_residuals": int(residuals.size),
+                         "halfwidth": q if math.isfinite(q) else None,
+                         "status": "ok" if math.isfinite(q) else "unavailable: fewer than 9 calibration residuals"})
+    frame = pd.DataFrame(rows)
+    frame.to_csv(Path(output_dir) / "deployed_intervals.csv", index=False)
+    return frame
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--database", type=Path, default=Path("data/processed/weathering.db"))
@@ -139,7 +180,9 @@ def main() -> int:
         data = pd.read_sql_query("SELECT * FROM measurements", connection)
     eligibility = pd.read_csv(args.eligibility, keep_default_na=False)
     summary = run_intervals(data, eligibility, args.output_dir)
-    print(f"Interval rows: {len(summary)}; evaluated: {int(summary['n_test'].gt(0).sum())}")
+    deployed = deployed_halfwidths(data, eligibility, args.output_dir)
+    print(f"Interval rows: {len(summary)}; evaluated: {int(summary['n_test'].gt(0).sum())}; "
+          f"deployed intervals available: {int(deployed['status'].eq('ok').sum())}/{len(deployed)}")
     return 0
 
 

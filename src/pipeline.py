@@ -14,7 +14,7 @@ def main():
     from src.download import ROOT, verified_archive
     from src.eda import load_measurements, run_eda
     from src.evaluate import run_evaluation
-    from src.intervals import run_intervals
+    from src.intervals import deployed_halfwidths, run_intervals
     from src.ingest import rebuild
     from src.reporting import write_results
     # Missing raw input is an explicit failure; fetching remains a separate opt-in command.
@@ -31,6 +31,7 @@ def main():
     run_crossval(data, eligibility, ROOT / "reports")
     print("Calibrating and checking 90% prediction intervals (about 2 minutes)", flush=True)
     run_intervals(data, eligibility, ROOT / "reports")
+    deployed_halfwidths(data, eligibility, ROOT / "reports")
     write_results()
     if not args.skip_notebook:
         print("Executing EDA notebook", flush=True)

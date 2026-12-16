@@ -119,3 +119,37 @@ def test_no_skill_over_baseline_or_missing_skill_makes_unreliable(entry, scheme,
 def test_skill_rule_never_removes_other_warnings(entry):
     entry["benchmarks"]["interpolation"]["share_within_10pct"] = 0.2
     assert assess_prediction(entry, 50, 0.9, cv_skill=GOOD_SKILL)["unreliable"]
+
+
+def test_first_crossing_interpolates_and_handles_edges():
+    from src.predict import first_crossing
+    doses = [0.0, 100.0, 200.0, 300.0]
+    rising = [1.0, 2.0, 4.0, 8.0]
+    assert first_crossing(doses, rising, 3.0, rising=True) == pytest.approx(150.0)
+    assert first_crossing(doses, rising, 0.5, rising=True) == 0.0  # already reached
+    assert first_crossing(doses, rising, 9.0, rising=True) is None  # never reached
+    falling = [10.0, 8.0, 5.0, 4.0]
+    assert first_crossing(doses, falling, 6.5, rising=False) == pytest.approx(150.0)
+    with pytest.raises(ValueError, match="increasing"):
+        first_crossing([0.0, 0.0, 1.0], [1.0, 2.0, 3.0], 2.0, rising=True)
+
+
+@pytest.mark.parametrize("rising", [True, False])
+def test_time_to_threshold_band_orders_and_mirrors(rising):
+    from src.predict import time_to_threshold
+    doses = np.linspace(0, 1000, 1001)
+    slope = 0.01 if rising else -0.01
+    predicted = 5.0 + slope * doses  # crosses 8 (or 2) at 300 h
+    threshold = 8.0 if rising else 2.0
+    result = time_to_threshold(doses, predicted, threshold, rising, halfwidth=1.0)
+    assert result["central"] == pytest.approx(300.0)
+    assert result["earliest"] == pytest.approx(200.0)
+    assert result["latest"] == pytest.approx(400.0)
+    assert result["band_available"]
+
+
+def test_time_to_threshold_without_interval_has_no_band():
+    from src.predict import time_to_threshold
+    result = time_to_threshold([0.0, 1.0, 2.0], [0.0, 1.0, 2.0], 1.5, True, halfwidth=None)
+    assert result["central"] == pytest.approx(1.5)
+    assert not result["band_available"] and result["earliest"] is None and result["latest"] is None

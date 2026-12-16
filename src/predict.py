@@ -53,6 +53,65 @@ def _share(value) -> float | None:
     return number if math.isfinite(number) and 0 <= number <= 1 else None
 
 
+def first_crossing(doses, values, threshold: float, rising: bool) -> float | None:
+    """Smallest dose where ``values`` reaches ``threshold``; linear between grid points.
+
+    ``rising`` means the threshold is reached when values >= threshold; otherwise when
+    values <= threshold. Returns the first dose if already reached, None if never reached.
+    """
+    x = np.asarray(doses, dtype=float).reshape(-1)
+    v = np.asarray(values, dtype=float).reshape(-1)
+    if x.shape != v.shape or x.size < 2 or not np.isfinite(x).all() or not np.isfinite(v).all():
+        raise ValueError("crossing search needs equally sized finite dose and value grids")
+    if np.any(np.diff(x) <= 0):
+        raise ValueError("dose grid must be strictly increasing")
+    excess = (v - threshold) if rising else (threshold - v)
+    reached = np.flatnonzero(excess >= 0)
+    if reached.size == 0:
+        return None
+    i = int(reached[0])
+    if i == 0:
+        return float(x[0])
+    # excess[i-1] < 0 <= excess[i]: interpolate the zero crossing.
+    fraction = -excess[i - 1] / (excess[i] - excess[i - 1])
+    return float(x[i - 1] + fraction * (x[i] - x[i - 1]))
+
+
+def time_to_threshold(doses, predicted, threshold: float, rising: bool,
+                      halfwidth: float | None = None) -> dict:
+    """Central dose estimate plus a band from where the interval edges cross.
+
+    For a rising threshold the earliest crossing uses prediction + halfwidth and the latest
+    uses prediction - halfwidth (mirrored when falling). A missing bound means that edge
+    never reaches the threshold within the searched grid.
+    """
+    predicted = np.asarray(predicted, dtype=float)
+    result = {"central": first_crossing(doses, predicted, threshold, rising),
+              "earliest": None, "latest": None, "band_available": False}
+    if halfwidth is not None and math.isfinite(halfwidth) and halfwidth >= 0:
+        sign = 1.0 if rising else -1.0
+        result["earliest"] = first_crossing(doses, predicted + sign * halfwidth, threshold, rising)
+        result["latest"] = first_crossing(doses, predicted - sign * halfwidth, threshold, rising)
+        result["band_available"] = True
+    return result
+
+
+def load_deployed_intervals(path: Path | str = ROOT / "reports/deployed_intervals.csv") -> dict:
+    """Map (group_id, model) -> row of the deployed-model interval table; empty if absent."""
+    import pandas as pd
+
+    path = Path(path)
+    if not path.is_file():
+        return {}
+    frame = pd.read_csv(path, keep_default_na=False)
+    out = {}
+    for row in frame.to_dict("records"):
+        value = row.get("halfwidth", "")
+        row["halfwidth"] = float(value) if value not in ("", None) else None
+        out[(row["group_id"], row["model"])] = row
+    return out
+
+
 def load_cv_skill(path: Path | str = ROOT / "reports/cv_metrics.csv") -> dict:
     """Map (group_id, model) -> {scheme: skill vs constant baseline}; empty if not generated."""
     import pandas as pd

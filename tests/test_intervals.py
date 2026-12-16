@@ -75,3 +75,30 @@ def test_coverage_bookkeeping_and_skipped_folds(tmp_path, monkeypatch):
         subset = predictions[(predictions["scheme"] == row["scheme"]) & (predictions["model"] == row["model"])
                              & (predictions["method"] == row["method"])]
         assert row["coverage"] == pytest.approx(subset["covered"].mean())
+
+
+def test_deployed_calibration_excludes_interpolation_holdout(tmp_path, monkeypatch):
+    from src.evaluate import dose_split
+    data, eligibility = _fixture()
+    seen = []
+    real = intervals.inner_residuals
+
+    def spy(name, x, y, scheme):
+        seen.append(set(x.reshape(-1)))
+        return real(name, x, y, scheme)
+
+    monkeypatch.setattr(intervals, "inner_residuals", spy)
+    monkeypatch.setattr(intervals, "MODEL_NAMES", ("linear",))
+    table = intervals.deployed_halfwidths(data, eligibility, tmp_path)
+    _, held_out = dose_split(data.sort_values(["dose", "record_id"])["dose"].to_numpy(), "interpolation")
+    held_levels = set(data.sort_values(["dose", "record_id"])["dose"].to_numpy()[held_out])
+    assert seen and all(levels.isdisjoint(held_levels) for levels in seen)
+    assert table.iloc[0]["status"] == "ok" and table.iloc[0]["halfwidth"] > 0
+
+
+def test_deployed_calibration_unavailable_with_three_training_levels(tmp_path):
+    data, eligibility = _fixture()
+    data = data[data["dose"].isin([0.0, 100.0, 200.0, 300.0])]  # interpolation trains on 3 levels
+    table = intervals.deployed_halfwidths(data, eligibility, tmp_path)
+    assert table["status"].str.startswith("unavailable").all()
+    assert table["halfwidth"].isna().all()
