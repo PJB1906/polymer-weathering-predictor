@@ -36,6 +36,25 @@ The cited study includes multiple grades and light sources; the package rows can
 be assigned to them. Those facts remain unknown. Data are retained for EDA, excluded
 from models, and the EDA axis is explicitly labelled as a native coordinate with unknown unit.
 
+Attempt to resolve the acrylic unit and cohorts (checked 2026-12-16), with PMMA still excluded:
+
+- The originating paper, [Murray, Bruckman, French 2012](https://doi.org/10.1117/1.JPE.2.022004),
+  could not be read. The SPIE site served an empty page to automated access and a CAPTCHA in a
+  browser; the CAPTCHA was not bypassed. The companion
+  [MRS proceedings paper](https://doi.org/10.1557/opl.2012.1241) is paywalled; its abstract states
+  only that three PMMA formulations were analyzed.
+- A later study from the same lab, [Aung et al. (OSTI 2293644)](https://www.osti.gov/servlets/purl/2293644),
+  reports UV photodose in MJ/m² (280–360 nm). It is a **different experiment**: six formulations,
+  three exposures, steps 400–22,500 h, photodoses of 2,111–4,913 MJ/m². It states no public data.
+  It suggests, but does not establish, that `IrradTot` is in MJ/m², so the unit stays unknown.
+- The file's structure shows a second, independent problem. Rows follow two interleaved
+  exposure ladders (0, 42.5, 84.4, 230.0, 313.2 and 0, 21.8, 63.8, 126.6, 345.0) with uneven
+  counts (90 at zero, 2 at 313.2), and YI spread grows strongly with dose (SD 0.31 at zero,
+  5.33 at 345.0). This is consistent with several unlabelled formulations and/or light sources.
+  Even with a confirmed unit, one dose-response model would average stabilized and
+  unstabilized PMMA. Rows are not split by inferred ladder or formulation, because that
+  would be guessing.
+
 **PET film:** `YI`, `FundAbsEdge`, `UVStabBleaching`, `Crystallization`, `ChainScission`.
 The [PET vignette](https://cran.r-project.org/web/packages/netSEM/vignettes/pet.html)
 identifies UV-stabilized film and ASTM G154 Cycle 4 UV/moisture exposure, but the package

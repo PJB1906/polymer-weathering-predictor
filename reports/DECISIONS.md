@@ -210,3 +210,17 @@
   - Backsheet crystallization, hydrolysis and oxidation: the constant baseline is within replicate
     noise for 100% of readings, so replicate scatter is as large as the dose effect. This matches
     the low same-dose noise floor found in the EDA.
+
+## PMMA acrylic remains excluded — 2026-12-16
+
+- Tried to establish the `IrradTot` unit from the originating 2012 paper. The SPIE full text was
+  blocked by a CAPTCHA, which was not bypassed, and the companion MRS paper is paywalled. A later
+  open SDLE study (Aung et al., OSTI 2293644) uses MJ/m² for UV photodose but is a different
+  experiment with no public data, so it is not used to assign the unit.
+- Separate blocker: the 357 rows interleave two exposure ladders with very uneven counts, and YI
+  variance grows sharply with dose, which is consistent with unlabelled formulations and light
+  sources. Splitting rows by inferred ladder or formulation would be guesswork. PMMA stays in the
+  database and EDA, excluded from models.
+- What would unlock it: the 2012 paper's methods (unit, formulations, exposure series), or a
+  release of the acrylic data with formulation and exposure labels. Obtaining the paper through
+  a library would answer the unit question in minutes.

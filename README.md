@@ -191,7 +191,8 @@ not transfer to outdoor conditions, other temperatures/humidities, grades, addit
 unmeasured properties. The originating PET studies also measured other grades, exposures
 and haze, but published no row-level data, so those are not included.
 
-PMMA prediction remains unavailable until its irradiation unit and conditions are
-established. More licensed datasets with confirmed units, specimen identifiers and
+PMMA prediction remains unavailable. Its irradiation unit is unreported, and its rows mix
+two interleaved exposure ladders, probably several unlabelled formulations as well. The
+originating 2012 paper could not be accessed (paywall or CAPTCHA). See [SOURCES.md](data/SOURCES.md). More licensed datasets with confirmed units, specimen identifiers and
 exposure levels are needed to test and improve the ±10% target. No missing measurements
 or metadata are guessed to make the demonstration appear complete.
