@@ -193,3 +193,20 @@
   training maximum), flagged OUT OF RANGE, and given no band.
 - The default limit is halfway between the predicted start and end values. It is only a
   convenience for the input field; it is not a material specification.
+
+## Secondary absolute-tolerance metrics — 2026-12-16
+
+- Relative ±10% stays the primary target and the reliability rule is unchanged. Two secondary
+  metrics are added, each learned from the fit's training rows only and fixed before results were seen:
+  - within 10% of the training value range (max − min): the ±10% idea scaled to how much the
+    property actually changes, so it holds up near zero and is not lenient for flat properties;
+  - within 2 × pooled within-level replicate SD: as close as a repeat measurement (2σ ≈ 95% of
+    single-reading scatter). It is undefined without replicates.
+- Findings (reported, not acted on):
+  - PET film YI interpolation (leave one level out) is within 10% of range for 93–100% of readings
+    across models, but extrapolation is 0–27%.
+  - PET film ChainScission is within 10% of range for only about 33% of readings, the same as the
+    constant baseline. This confirms that its relative ±10% passes were not informative.
+  - Backsheet crystallization, hydrolysis and oxidation: the constant baseline is within replicate
+    noise for 100% of readings, so replicate scatter is as large as the dose effect. This matches
+    the low same-dose noise floor found in the EDA.

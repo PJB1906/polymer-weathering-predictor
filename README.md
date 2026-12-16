@@ -8,7 +8,10 @@ Streamlit screening app.
 **The ±10% accuracy target was not achieved consistently.** Inside their training range,
 only 10 of 63 deployed model/property combinations pass every reliability check, all of
 them PET film spectroscopy metrics (crystallinity, UV absorption edge, UV-stabilizer
-bleaching). Yellowness index fails for every model. Read the
+bleaching). On relative ±10%, yellowness index fails for every model. Judged instead by
+±10% of its training range, PET film yellowness meets the target when interpolating (93–100% of
+held-out readings) but not when extrapolating. For several backsheet properties, scatter between
+repeat readings is as large as the dose effect. Read the
 [actual results, including every benchmark](reports/RESULTS.md) before using a prediction.
 A screening estimate is not a replacement for physical testing.
 The [verification record](reports/VERIFICATION.md) includes the successful fresh-clone

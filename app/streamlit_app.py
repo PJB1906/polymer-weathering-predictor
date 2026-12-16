@@ -172,6 +172,8 @@ def main():
             "Scheme": rows["scheme"].str.replace("_", " "), "Model": rows["model"],
             "Folds": rows["n_folds"], "Test points": rows["n_test"],
             "Within +/-10%": rows["share_within_10pct"].map(lambda x: "unavailable" if pd.isna(x) else f"{x:.1%}"),
+            "Within 10% of range": rows["share_within_range_tol"].map(lambda x: "unavailable" if pd.isna(x) else f"{x:.1%}"),
+            "Within replicate noise": rows["share_within_noise_tol"].map(lambda x: "unavailable" if pd.isna(x) else f"{x:.1%}"),
             "MAE": rows["mae"], "Skill vs baseline": rows["mae_skill_vs_baseline"].round(2),
         }), hide_index=True, width="stretch")
     else:

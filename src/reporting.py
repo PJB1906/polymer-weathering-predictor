@@ -81,6 +81,15 @@ def crossval_sections(directory: Path) -> list[str]:
             f"{r.material} {r.property} ({SCHEME_LABELS[r.scheme].lower()}, {fmt(r.share_within_10pct, percent=True)})"
             for r in trivial.itertuples()) or "none") + "."
     )
+    noisy = baseline[baseline["share_within_noise_tol"] >= 0.8]
+    sections.append(
+        "**Noise check.** Where the dose-blind baseline is already within replicate noise for ≥80% of "
+        "readings, the scatter between repeat readings is as large as the change being predicted. "
+        "No model can show its value there without more precise or more independent measurements. "
+        "Affected: " + (", ".join(
+            f"{r.material} {r.property} ({SCHEME_LABELS[r.scheme].lower()}, {fmt(r.share_within_noise_tol, percent=True)})"
+            for r in noisy.itertuples()) or "none") + "."
+    )
     for scheme in ("leave_one_level_out", "forward_chaining"):
         subset = cv[cv["scheme"] == scheme].copy()
         view = pd.DataFrame({
@@ -92,6 +101,8 @@ def crossval_sections(directory: Path) -> list[str]:
             "Test levels": subset["test_levels"],
             "n test": subset["n_test"],
             "Within ±10%": subset["share_within_10pct"].map(lambda x: fmt(x, percent=True)),
+            "Within ±10% of range": subset["share_within_range_tol"].map(lambda x: fmt(x, percent=True)),
+            "Within replicate noise": subset["share_within_noise_tol"].map(lambda x: fmt(x, percent=True)),
             "MAE": subset["mae"].map(fmt), "RMSE": subset["rmse"].map(fmt),
             "Skill vs baseline": subset["mae_skill_vs_baseline"].map(lambda x: "n/a" if pd.isna(x) else f"{x:+.2f}"),
         })
@@ -276,14 +287,25 @@ def write_results(directory: Path = ROOT / "reports"):
         "training values and recorded per benchmark in `metrics.csv`. `n relative` states the "
         "actual denominator. MAE and RMSE include **all** test readings, including near-zero ones. "
         "Absolute errors retain the original property scale; unspecified units remain unknown.",
+        "**Secondary absolute-tolerance metrics.** These are reported alongside the primary ±10% target, "
+        "never instead of it, and do not change the reliability rule. Both are learned from each "
+        "fit's training rows only. *Within ±10% of range*: `abs(error) <= 0.10 * (max - min of "
+        "training values)`. This is the ±10% target scaled to how much the property changes, so it "
+        "is not distorted near zero and is not lenient for properties that barely change. *Within "
+        "replicate noise*: `abs(error) <= 2 * pooled within-level standard deviation of training "
+        "replicates`, i.e. as close as a repeat measurement. Both are unavailable when the training "
+        "data have no spread or no replicates.",
     ]
     for protocol in ("interpolation", "extrapolation"):
         subset = metrics[metrics["protocol"] == protocol]
-        view = subset[["material", "property", "model", "status", "share_within_10pct", "mae", "rmse", "n_test", "n_relative", "n_near_zero"]].copy()
-        view["share_within_10pct"] = view["share_within_10pct"].map(lambda x: fmt(x, percent=True))
+        view = subset[["material", "property", "model", "status", "share_within_10pct", "share_within_range_tol",
+                       "share_within_noise_tol", "mae", "rmse", "n_test", "n_relative", "n_near_zero"]].copy()
+        for column in ("share_within_10pct", "share_within_range_tol", "share_within_noise_tol"):
+            view[column] = pd.to_numeric(view[column], errors="coerce").map(lambda x: fmt(x, percent=True))
         for column in ("mae", "rmse"):
             view[column] = view[column].map(fmt)
-        view.columns = ["Material", "Property", "Model", "Status", "Within ±10%", "MAE", "RMSE", "n test", "n relative", "n near zero"]
+        view.columns = ["Material", "Property", "Model", "Status", "Within ±10%", "Within ±10% of range",
+                        "Within replicate noise", "MAE", "RMSE", "n test", "n relative", "n near zero"]
         sections.extend([f"## {protocol.capitalize()} test", table(view)])
     sections.extend(crossval_sections(directory))
     sections.extend(interval_sections(directory))
