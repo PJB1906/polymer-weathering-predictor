@@ -18,6 +18,8 @@ A screening estimate is not a replacement for physical testing.
 The [verification record](reports/VERIFICATION.md) includes the successful fresh-clone
 rebuild and **78 passing tests**.
 
+A [one-page summary](docs/PROJECT_SUMMARY.md) and [weathering background](docs/WEATHERING_BACKGROUND.md) give the short version and the domain context.
+
 ## Install and reproduce from a fresh clone
 
 Use Python 3.11+ with pip. The verified environment is **Python 3.14.7 on Windows**;
