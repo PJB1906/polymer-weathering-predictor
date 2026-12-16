@@ -152,3 +152,28 @@
   - PET film FundAbsEdge and UVStabBleaching show clear skill (up to about +0.8 against the baseline).
 - The app's reliability flag still uses the original two protocols. Using cross-validation
   evidence in the app is a possible later change, and would need to be declared before use.
+
+## Monotone models, prediction intervals and baseline-skill reliability rule — 2026-12-16
+
+- Added two monotone model families as declared extensions: first-order kinetics (saturating
+  exponential, the standard form for UV-stabilizer depletion) and isotonic regression. Direction
+  and parameters come only from each fit's training data. The original five models and the linear
+  app default are unchanged.
+- Dropped the earlier plan to predict the change from the starting value. Relative error on a
+  change is less stable near the start, not more. Handling near-zero values properly needs an
+  absolute-tolerance metric, which is left for the metric work.
+- Added 90% prediction intervals (`src/intervals.py`), fixed before running. Conformal half-widths
+  come from inner cross-validation within each outer fold's training levels, with the same scheme
+  as the outer fold. The Gaussian-process posterior interval is checked the same way. Folds with
+  fewer than 9 calibration residuals, or fewer than 4 training levels, are skipped and counted.
+  Backsheet (4 levels) cannot be conformally calibrated.
+- Measured, not acted on: PET film leave-one-level-out conformal coverage is mostly 85–96%.
+  The GP posterior is overconfident (about 70–82% when interpolating, and as low as 13% for
+  YI under forward chaining).
+- **Reliability rule change.** After step 1, the app treated 17 PET film model/property pairs as
+  reliable, including all ChainScission models, although a dose-blind constant matches them.
+  New fixed rule: a model is unreliable unless its cross-validation skill against the constant
+  baseline is > 0 in both schemes, and missing skill also counts as unreliable. The rule can only
+  add warnings. Result: 10 of 63 deployed pairs pass every check, all of them PET film
+  spectroscopy metrics. The threshold (0) is the natural "better than a constant guess" line and
+  was not tuned.

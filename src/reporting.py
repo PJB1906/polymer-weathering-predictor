@@ -106,6 +106,88 @@ def crossval_sections(directory: Path) -> list[str]:
     return sections
 
 
+def _coverage_summary(frame: pd.DataFrame) -> str:
+    values = frame["coverage"].dropna()
+    if values.empty:
+        return "not evaluable"
+    return (f"median {fmt(values.median(), percent=True)} (range {fmt(values.min(), percent=True)}–"
+            f"{fmt(values.max(), percent=True)}) over {len(values)} model/property rows, "
+            f"{int(frame['n_test'].sum())} readings")
+
+
+def interval_sections(directory: Path) -> list[str]:
+    """Report measured coverage of 90% intervals; nothing here is tuned to the outcome."""
+    path = directory / "interval_metrics.csv"
+    if not path.is_file():
+        return ["## Prediction intervals", "Not available: run `python -m src.intervals`."]
+    iv = pd.read_csv(path)
+    done = iv[iv["n_test"] > 0]
+    skipped = iv[iv["n_test"] == 0]
+    sections = [
+        "## Prediction intervals (nominal 90%)",
+        "**Conformal:** for each cross-validation fold, the model is cross-validated again inside "
+        "that fold's training levels with the same scheme. The 90% half-width is the conformal "
+        "quantile of those inner errors (it needs at least 9). The held-out level only measures "
+        "**coverage**: the share of its readings inside the interval. **GP posterior:** the Gaussian "
+        "process's own interval, prediction ± 1.645 standard deviations. Readings at one level are "
+        "correlated, so coverage is measured, not guaranteed. Folds too small to calibrate are "
+        "skipped and counted, never filled in. Details are in `interval_metrics.csv` and "
+        "`interval_predictions.csv`.",
+        "**Interval within ±10%** is the share of predictions whose 90% interval fits inside ±10% "
+        "of the prediction. That is when the model itself can claim the target with 90% confidence.",
+    ]
+    for scheme in ("leave_one_level_out", "forward_chaining"):
+        for method, label in (("conformal", "Conformal"), ("gp_posterior", "GP posterior")):
+            subset = done[(done["scheme"] == scheme) & (done["method"] == method)]
+            sections.append(f"- {SCHEME_LABELS[scheme]}, {label}: coverage {_coverage_summary(subset)}.")
+    if len(skipped):
+        lines = skipped.groupby(["material", "scheme", "method"]).size().reset_index()
+        sections.append("Not evaluable (too few levels for calibration): " + "; ".join(
+            f"{r.material} {SCHEME_LABELS[r.scheme].lower()} {r.method}" for r in lines.itertuples()) + ".")
+    for scheme in ("leave_one_level_out", "forward_chaining"):
+        subset = done[done["scheme"] == scheme]
+        view = pd.DataFrame({
+            "Material": subset["material"], "Property": subset["property"], "Model": subset["model"],
+            "Method": subset["method"],
+            "Folds used / skipped": subset["n_folds_evaluated"].astype(str) + " / " + subset["n_folds_skipped"].astype(str),
+            "n test": subset["n_test"],
+            "Coverage": subset["coverage"].map(lambda x: fmt(x, percent=True)),
+            "Median half-width / actual": subset["median_relative_halfwidth"].map(lambda x: fmt(x, percent=True)),
+            "Interval within ±10%": subset["share_interval_within_10pct"].map(lambda x: fmt(x, percent=True)),
+        })
+        sections.extend([f"### Intervals: {SCHEME_LABELS[scheme].lower()}", table(view)])
+    return sections
+
+
+def reliable_summary(directory: Path) -> str:
+    """Count deployed models passing every app reliability check, using the app's own rule."""
+    from src.predict import assess_prediction, load_catalog, load_cv_skill
+
+    catalog_path = directory / "models/catalog.json"
+    if not catalog_path.is_file():
+        return ""
+    catalog = load_catalog(catalog_path)
+    eligibility = pd.read_csv(directory / "eligibility.csv", keep_default_na=False)
+    skills = load_cv_skill(directory / "cv_metrics.csv")
+    passing, total = [], 0
+    for entry in catalog["models"]:
+        if entry["status"] != "ok":
+            continue
+        total += 1
+        group = entry["group"]
+        noise = eligibility[(eligibility["material"] == group["material"])
+                            & (eligibility["property"] == group["property"])
+                            & (eligibility["source_id"] == group["source_id"])]["noise_floor"]
+        noise = float(noise.iloc[0]) if len(noise) and noise.iloc[0] != "" else None
+        midpoint = (float(entry["training_min"]) + float(entry["training_max"])) / 2
+        result = assess_prediction(entry, midpoint, noise,
+                                   cv_skill=skills.get((entry["group_id"], entry["model"]), {}))
+        if not result["unreliable"]:
+            passing.append(f"{group['material']} {group['property']} ({entry['model']})")
+    return (f"Inside their training range, {len(passing)} of {total} deployed model/property "
+            "combinations pass every reliability check: " + (", ".join(passing) or "none") + ".")
+
+
 def write_results(directory: Path = ROOT / "reports"):
     directory = Path(directory)
     metrics = pd.read_csv(directory / "metrics.csv", keep_default_na=False)
@@ -194,6 +276,7 @@ def write_results(directory: Path = ROOT / "reports"):
         view.columns = ["Material", "Property", "Model", "Status", "Within ±10%", "MAE", "RMSE", "n test", "n relative", "n near zero"]
         sections.extend([f"## {protocol.capitalize()} test", table(view)])
     sections.extend(crossval_sections(directory))
+    sections.extend(interval_sections(directory))
     failed = metrics[metrics["status"] != "ok"]
     warned = metrics[metrics["fit_warnings"].astype(str).str.len() > 0]
     sections.extend([
@@ -213,6 +296,11 @@ def write_results(directory: Path = ROOT / "reports"):
         "target. Cohorts with same-dose shares below 80%: "
         + (", ".join(f"{r.material} {r.property}" for r in accepted.itertuples()
                      if pd.to_numeric(r.noise_floor) < 0.8) or "none") + ".",
+        "A model is also **unreliable** if it does not beat the constant baseline (skill > 0) "
+        "in both cross-validation schemes, or if that evidence is missing. This rule was added "
+        "after the baseline check found that some ±10% passes, such as PET film ChainScission, "
+        "were also achieved by a dose-blind constant. It can only add warnings, never remove them. "
+        + reliable_summary(directory),
         "A dose outside the deployed model's training range, or a mismatch with its documented "
         "conditions, is **out of range**. Being inside a numerical range does not establish reliability. "
         "There is no verified transfer to outdoor exposure, other temperatures/humidities, "

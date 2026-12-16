@@ -1,11 +1,16 @@
 # Polymer Weathering Property Predictor
 
 A reproducible public-data workflow for weathering measurements, SQLite, exploratory
-analysis, five dose-response models, held-out validation and a Streamlit screening app.
+analysis, seven dose-response models (including two monotone kinetic forms), whole-level
+cross-validation against a constant baseline, checked 90% prediction intervals and a
+Streamlit screening app.
 
-**The ±10% accuracy target was not achieved consistently.** All current models carry
-reliability warnings. Read the [actual results, including every benchmark](reports/RESULTS.md)
-before using a prediction. A screening estimate is not a replacement for physical testing.
+**The ±10% accuracy target was not achieved consistently.** Inside their training range,
+only 10 of 63 deployed model/property combinations pass every reliability check, all of
+them PET film spectroscopy metrics (crystallinity, UV absorption edge, UV-stabilizer
+bleaching). Yellowness index fails for every model. Read the
+[actual results, including every benchmark](reports/RESULTS.md) before using a prediction.
+A screening estimate is not a replacement for physical testing.
 The [verification record](reports/VERIFICATION.md) includes the successful fresh-clone
 rebuild and **78 passing tests**.
 
@@ -82,8 +87,17 @@ specimen IDs are unavailable, so sample independence is unverified.
 ## Validation and app behavior
 
 Five fixed model families are compared per eligible cohort: linear regression,
-SciPy power law, random forest, gradient boosting and Gaussian process. No test-based
+SciPy power law, random forest, gradient boosting and Gaussian process. Two monotone
+extensions are added: **first-order kinetics** (y = y∞ + (y₀ − y∞)·e^(−k·dose), the usual
+form for consumption of a UV stabilizer) and **isotonic regression**. Their direction of
+change comes from training data only (see [MODELS.md](reports/MODELS.md)). No test-based
 tuning or model ranking occurs; the app defaults to the predeclared linear baseline.
+
+`src/intervals.py` builds **90% prediction intervals**. Conformal intervals are calibrated
+inside each fold's training levels, and the Gaussian process's own interval is also
+checked. Coverage is measured on held-out levels. When interpolating, conformal coverage
+is close to 90% for PET film. The Gaussian process's own interval is overconfident,
+especially when extrapolating.
 
 Whole exposure levels are held out. For the backsheet, interpolation tests 1000 h
 (12 readings) after training on 0/500/1500 h, and extrapolation tests 1500 h (32 readings)
@@ -109,7 +123,8 @@ the relative share using a training-derived threshold; absolute errors include t
 `OUT OF RANGE` means the requested dose is outside the deployed training range or the
 user reports different conditions. `UNRELIABLE` means either held-out protocol or
 the same-dose within-10% share is unavailable or below the declared **80%** warning
-threshold. This threshold does not redefine the ±10% target. Same-dose spread is a
+threshold, or when the model fails to beat the constant baseline (skill > 0) in either
+cross-validation scheme. The 80% threshold does not redefine the ±10% target. Same-dose spread is a
 replicate proxy because specimen identities are unknown. All four backsheet properties
 fall below that threshold. PET film same-dose shares are 94–100%, so its warnings depend on
 the held-out scores of the selected model. A near-zero prediction also shows the absolute-error warning.

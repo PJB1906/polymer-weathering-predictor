@@ -68,46 +68,64 @@ Within-10% means `abs(prediction - actual) <= 0.10 * abs(actual)`. The relative 
 | PET backsheet | YI | random_forest | ok | 0.0% | 1.53551 | 1.54907 | 12 | 12 | 0 |
 | PET backsheet | YI | gradient_boosting | ok | 0.0% | 1.53668 | 1.55022 | 12 | 12 | 0 |
 | PET backsheet | YI | gaussian_process | ok | 50.0% | 0.248368 | 0.282649 | 12 | 12 | 0 |
+| PET backsheet | YI | first_order | ok | 50.0% | 0.343236 | 0.399544 | 12 | 12 | 0 |
+| PET backsheet | YI | isotonic | ok | 0.0% | 0.614444 | 0.647585 | 12 | 12 | 0 |
 | PET backsheet | crystallization | linear | ok | 0.0% | 0.115825 | 0.116689 | 12 | 12 | 0 |
 | PET backsheet | crystallization | power_law | ok | 0.0% | 0.0649537 | 0.0664822 | 12 | 12 | 0 |
 | PET backsheet | crystallization | random_forest | ok | 0.0% | 0.041397 | 0.0437563 | 12 | 12 | 0 |
 | PET backsheet | crystallization | gradient_boosting | ok | 0.0% | 0.0414553 | 0.0438114 | 12 | 12 | 0 |
 | PET backsheet | crystallization | gaussian_process | ok | 0.0% | 0.109113 | 0.11003 | 12 | 12 | 0 |
+| PET backsheet | crystallization | first_order | ok | 0.0% | 0.116102 | 0.116964 | 12 | 12 | 0 |
+| PET backsheet | crystallization | isotonic | ok | 0.0% | 0.0946647 | 0.0957199 | 12 | 12 | 0 |
 | PET backsheet | hydrolysis | linear | ok | 100.0% | 0.33464 | 0.335885 | 12 | 12 | 0 |
 | PET backsheet | hydrolysis | power_law | ok | 100.0% | 0.135364 | 0.138412 | 12 | 12 | 0 |
 | PET backsheet | hydrolysis | random_forest | ok | 100.0% | 0.208417 | 0.21041 | 12 | 12 | 0 |
 | PET backsheet | hydrolysis | gradient_boosting | ok | 100.0% | 0.208729 | 0.210719 | 12 | 12 | 0 |
 | PET backsheet | hydrolysis | gaussian_process | ok | 100.0% | 0.304584 | 0.305951 | 12 | 12 | 0 |
+| PET backsheet | hydrolysis | first_order | ok | 100.0% | 0.335559 | 0.3368 | 12 | 12 | 0 |
+| PET backsheet | hydrolysis | isotonic | ok | 100.0% | 0.256316 | 0.257939 | 12 | 12 | 0 |
 | PET backsheet | oxidation | linear | ok | 0.0% | 0.213893 | 0.213894 | 12 | 12 | 0 |
 | PET backsheet | oxidation | power_law | ok | 0.0% | 0.0258462 | 0.0258512 | 12 | 12 | 0 |
 | PET backsheet | oxidation | random_forest | ok | 0.0% | 0.0288014 | 0.0288059 | 12 | 12 | 0 |
 | PET backsheet | oxidation | gradient_boosting | ok | 0.0% | 0.028017 | 0.0280216 | 12 | 12 | 0 |
 | PET backsheet | oxidation | gaussian_process | ok | 0.0% | 0.184738 | 0.184739 | 12 | 12 | 0 |
+| PET backsheet | oxidation | first_order | ok | 0.0% | 0.214237 | 0.214238 | 12 | 12 | 0 |
+| PET backsheet | oxidation | isotonic | ok | 0.0% | 0.170438 | 0.170438 | 12 | 12 | 0 |
 | PET film | ChainScission | linear | ok | 100.0% | 0.0524701 | 0.0650176 | 9 | 9 | 0 |
 | PET film | ChainScission | power_law | ok | 100.0% | 0.0583363 | 0.0698648 | 9 | 9 | 0 |
 | PET film | ChainScission | random_forest | ok | 100.0% | 0.0422908 | 0.0532972 | 9 | 9 | 0 |
 | PET film | ChainScission | gradient_boosting | ok | 100.0% | 0.0419804 | 0.0530391 | 9 | 9 | 0 |
 | PET film | ChainScission | gaussian_process | ok | 100.0% | 0.0539969 | 0.0663022 | 9 | 9 | 0 |
+| PET film | ChainScission | first_order | ok | 100.0% | 0.0607824 | 0.0719946 | 9 | 9 | 0 |
+| PET film | ChainScission | isotonic | ok | 100.0% | 0.0582849 | 0.0686292 | 9 | 9 | 0 |
 | PET film | Crystallization | linear | ok | 100.0% | 0.000812556 | 0.0011298 | 9 | 9 | 0 |
 | PET film | Crystallization | power_law | ok | 100.0% | 0.000718589 | 0.000767391 | 9 | 9 | 0 |
 | PET film | Crystallization | random_forest | ok | 100.0% | 0.00065973 | 0.000714748 | 9 | 9 | 0 |
 | PET film | Crystallization | gradient_boosting | ok | 100.0% | 0.000655494 | 0.000745634 | 9 | 9 | 0 |
 | PET film | Crystallization | gaussian_process | ok | 88.9% | 0.00176965 | 0.00218903 | 9 | 9 | 0 |
+| PET film | Crystallization | first_order | ok | 100.0% | 0.000814152 | 0.0011335 | 9 | 9 | 0 |
+| PET film | Crystallization | isotonic | ok | 100.0% | 0.000613275 | 0.000791413 | 9 | 9 | 0 |
 | PET film | FundAbsEdge | linear | ok | 77.8% | 13.7039 | 17.435 | 9 | 9 | 0 |
 | PET film | FundAbsEdge | power_law | ok | 44.4% | 17.448 | 19.7168 | 9 | 9 | 0 |
 | PET film | FundAbsEdge | random_forest | ok | 22.2% | 38.1441 | 42.7969 | 9 | 9 | 0 |
 | PET film | FundAbsEdge | gradient_boosting | ok | 22.2% | 37.8587 | 42.4743 | 9 | 9 | 0 |
 | PET film | FundAbsEdge | gaussian_process | ok | 100.0% | 5.3117 | 5.76469 | 9 | 9 | 0 |
+| PET film | FundAbsEdge | first_order | ok | 100.0% | 5.45587 | 7.27472 | 9 | 9 | 0 |
+| PET film | FundAbsEdge | isotonic | ok | 100.0% | 6.14374 | 7.6773 | 9 | 9 | 0 |
 | PET film | UVStabBleaching | linear | ok | 77.8% | 11.4478 | 13.9129 | 9 | 9 | 0 |
 | PET film | UVStabBleaching | power_law | ok | 66.7% | 13.1596 | 14.8648 | 9 | 9 | 0 |
 | PET film | UVStabBleaching | random_forest | ok | 22.2% | 36.746 | 40.4944 | 9 | 9 | 0 |
 | PET film | UVStabBleaching | gradient_boosting | ok | 22.2% | 36.2825 | 40.1625 | 9 | 9 | 0 |
 | PET film | UVStabBleaching | gaussian_process | ok | 100.0% | 4.27795 | 4.72657 | 9 | 9 | 0 |
+| PET film | UVStabBleaching | first_order | ok | 100.0% | 4.33133 | 5.4744 | 9 | 9 | 0 |
+| PET film | UVStabBleaching | isotonic | ok | 100.0% | 5.59775 | 6.84973 | 9 | 9 | 0 |
 | PET film | YI | linear | ok | 11.1% | 0.308734 | 0.352194 | 9 | 9 | 0 |
 | PET film | YI | power_law | ok | 22.2% | 0.173569 | 0.197975 | 9 | 9 | 0 |
 | PET film | YI | random_forest | ok | 77.8% | 0.147836 | 0.30126 | 9 | 9 | 0 |
 | PET film | YI | gradient_boosting | ok | 88.9% | 0.127015 | 0.254739 | 9 | 9 | 0 |
 | PET film | YI | gaussian_process | ok | 33.3% | 0.152755 | 0.157757 | 9 | 9 | 0 |
+| PET film | YI | first_order | ok | 11.1% | 0.309722 | 0.353426 | 9 | 9 | 0 |
+| PET film | YI | isotonic | ok | 22.2% | 0.24463 | 0.252977 | 9 | 9 | 0 |
 
 ## Extrapolation test
 
@@ -118,46 +136,64 @@ Within-10% means `abs(prediction - actual) <= 0.10 * abs(actual)`. The relative 
 | PET backsheet | YI | random_forest | ok | 50.0% | 0.30612 | 0.337209 | 32 | 32 | 0 |
 | PET backsheet | YI | gradient_boosting | ok | 50.0% | 0.320652 | 0.350454 | 32 | 32 | 0 |
 | PET backsheet | YI | gaussian_process | ok | 50.0% | 0.305322 | 0.336484 | 32 | 32 | 0 |
+| PET backsheet | YI | first_order | ok | 0.0% | 0.770846 | 0.783711 | 32 | 32 | 0 |
+| PET backsheet | YI | isotonic | ok | 50.0% | 0.305 | 0.336192 | 32 | 32 | 0 |
 | PET backsheet | crystallization | linear | ok | 25.0% | 0.190495 | 0.26837 | 32 | 32 | 0 |
 | PET backsheet | crystallization | power_law | ok | 25.0% | 0.188796 | 0.267166 | 32 | 32 | 0 |
 | PET backsheet | crystallization | random_forest | ok | 0.0% | 0.231209 | 0.298649 | 32 | 32 | 0 |
 | PET backsheet | crystallization | gradient_boosting | ok | 0.0% | 0.231552 | 0.298915 | 32 | 32 | 0 |
 | PET backsheet | crystallization | gaussian_process | ok | 0.0% | 0.223881 | 0.293013 | 32 | 32 | 0 |
+| PET backsheet | crystallization | first_order | ok | 25.0% | 0.190876 | 0.26864 | 32 | 32 | 0 |
+| PET backsheet | crystallization | isotonic | ok | 0.0% | 0.231195 | 0.298639 | 32 | 32 | 0 |
 | PET backsheet | hydrolysis | linear | ok | 50.0% | 0.650591 | 0.909138 | 32 | 32 | 0 |
 | PET backsheet | hydrolysis | power_law | ok | 50.0% | 0.650591 | 0.817977 | 32 | 32 | 0 |
 | PET backsheet | hydrolysis | random_forest | ok | 50.0% | 0.722871 | 0.996314 | 32 | 32 | 0 |
 | PET backsheet | hydrolysis | gradient_boosting | ok | 50.0% | 0.724301 | 0.997352 | 32 | 32 | 0 |
 | PET backsheet | hydrolysis | gaussian_process | ok | 50.0% | 0.747536 | 1.01435 | 32 | 32 | 0 |
+| PET backsheet | hydrolysis | first_order | ok | 50.0% | 0.650591 | 0.910111 | 32 | 32 | 0 |
+| PET backsheet | hydrolysis | isotonic | ok | 50.0% | 0.722843 | 0.996294 | 32 | 32 | 0 |
 | PET backsheet | oxidation | linear | ok | 0.0% | 0.36367 | 0.448339 | 32 | 32 | 0 |
 | PET backsheet | oxidation | power_law | ok | 25.0% | 0.248039 | 0.360937 | 32 | 32 | 0 |
 | PET backsheet | oxidation | random_forest | ok | 0.0% | 0.369657 | 0.45321 | 32 | 32 | 0 |
 | PET backsheet | oxidation | gradient_boosting | ok | 0.0% | 0.369808 | 0.453333 | 32 | 32 | 0 |
 | PET backsheet | oxidation | gaussian_process | ok | 0.0% | 0.39524 | 0.474307 | 32 | 32 | 0 |
+| PET backsheet | oxidation | first_order | ok | 0.0% | 0.363811 | 0.448454 | 32 | 32 | 0 |
+| PET backsheet | oxidation | isotonic | ok | 0.0% | 0.369657 | 0.453209 | 32 | 32 | 0 |
 | PET film | ChainScission | linear | ok | 100.0% | 0.0442804 | 0.0590604 | 3 | 3 | 0 |
 | PET film | ChainScission | power_law | ok | 100.0% | 0.043904 | 0.0583041 | 3 | 3 | 0 |
 | PET film | ChainScission | random_forest | ok | 100.0% | 0.050366 | 0.0556607 | 3 | 3 | 0 |
 | PET film | ChainScission | gradient_boosting | ok | 100.0% | 0.0504885 | 0.0556659 | 3 | 3 | 0 |
 | PET film | ChainScission | gaussian_process | ok | 100.0% | 0.0488638 | 0.0557935 | 3 | 3 | 0 |
+| PET film | ChainScission | first_order | ok | 100.0% | 0.0448201 | 0.0577558 | 3 | 3 | 0 |
+| PET film | ChainScission | isotonic | ok | 100.0% | 0.0460875 | 0.0602219 | 3 | 3 | 0 |
 | PET film | Crystallization | linear | ok | 100.0% | 0.00244372 | 0.00260775 | 3 | 3 | 0 |
 | PET film | Crystallization | power_law | ok | 0.0% | 0.0206755 | 0.0234845 | 3 | 3 | 0 |
 | PET film | Crystallization | random_forest | ok | 100.0% | 0.00156322 | 0.00190747 | 3 | 3 | 0 |
 | PET film | Crystallization | gradient_boosting | ok | 100.0% | 0.00113484 | 0.00114672 | 3 | 3 | 0 |
 | PET film | Crystallization | gaussian_process | ok | 33.3% | 0.00526097 | 0.00579146 | 3 | 3 | 0 |
+| PET film | Crystallization | first_order | ok | 100.0% | 0.00246608 | 0.00262884 | 3 | 3 | 0 |
+| PET film | Crystallization | isotonic | ok | 100.0% | 0.00111985 | 0.00113731 | 3 | 3 | 0 |
 | PET film | FundAbsEdge | linear | ok | 0.0% | 49.6057 | 50.4622 | 3 | 3 | 0 |
 | PET film | FundAbsEdge | power_law | ok | 0.0% | 16.9653 | 17.3475 | 3 | 3 | 0 |
 | PET film | FundAbsEdge | random_forest | ok | 100.0% | 4.24888 | 5.15166 | 3 | 3 | 0 |
 | PET film | FundAbsEdge | gradient_boosting | ok | 100.0% | 4.02745 | 4.63342 | 3 | 3 | 0 |
 | PET film | FundAbsEdge | gaussian_process | ok | 100.0% | 5.28557 | 6.20852 | 3 | 3 | 0 |
+| PET film | FundAbsEdge | first_order | ok | 100.0% | 2.36843 | 2.7427 | 3 | 3 | 0 |
+| PET film | FundAbsEdge | isotonic | ok | 100.0% | 3.84624 | 4.23971 | 3 | 3 | 0 |
 | PET film | UVStabBleaching | linear | ok | 0.0% | 39.6048 | 40.6128 | 3 | 3 | 0 |
 | PET film | UVStabBleaching | power_law | ok | 66.7% | 9.40941 | 10.1061 | 3 | 3 | 0 |
 | PET film | UVStabBleaching | random_forest | ok | 33.3% | 11.5965 | 12.0466 | 3 | 3 | 0 |
 | PET film | UVStabBleaching | gradient_boosting | ok | 33.3% | 9.82681 | 10.3542 | 3 | 3 | 0 |
 | PET film | UVStabBleaching | gaussian_process | ok | 100.0% | 4.33603 | 4.73205 | 3 | 3 | 0 |
+| PET film | UVStabBleaching | first_order | ok | 100.0% | 6.75831 | 7.2689 | 3 | 3 | 0 |
+| PET film | UVStabBleaching | isotonic | ok | 33.3% | 9.26545 | 9.82301 | 3 | 3 | 0 |
 | PET film | YI | linear | ok | 0.0% | 0.81563 | 0.839231 | 3 | 3 | 0 |
 | PET film | YI | power_law | ok | 100.0% | 0.151022 | 0.232009 | 3 | 3 | 0 |
 | PET film | YI | random_forest | ok | 0.0% | 1.21939 | 1.26451 | 3 | 3 | 0 |
 | PET film | YI | gradient_boosting | ok | 0.0% | 1.07062 | 1.12174 | 3 | 3 | 0 |
 | PET film | YI | gaussian_process | ok | 33.3% | 0.766882 | 0.916704 | 3 | 3 | 0 |
+| PET film | YI | first_order | ok | 0.0% | 0.821546 | 0.845183 | 3 | 3 | 0 |
+| PET film | YI | isotonic | ok | 0.0% | 1.06 | 1.11161 | 3 | 3 | 0 |
 
 ## Cross-validation across all exposure levels
 
@@ -179,54 +215,72 @@ A **constant baseline** predicts the training mean and ignores dose. **Skill** i
 | PET backsheet | YI | random_forest | 2 | 500, 1000 | 30 | 0.0% | 1.92758 | 1.95901 | -0.96 |
 | PET backsheet | YI | gradient_boosting | 2 | 500, 1000 | 30 | 0.0% | 1.92014 | 1.95055 | -0.95 |
 | PET backsheet | YI | gaussian_process | 2 | 500, 1000 | 30 | 20.0% | 0.363285 | 0.388605 | +0.63 |
+| PET backsheet | YI | first_order | 2 | 500, 1000 | 30 | 20.0% | 0.503434 | 0.538737 | +0.49 |
+| PET backsheet | YI | isotonic | 2 | 500, 1000 | 30 | 0.0% | 0.441694 | 0.484429 | +0.55 |
 | PET backsheet | YI | constant_baseline | 2 | 500, 1000 | 30 | 0.0% | 0.982634 | 1.29673 | +0.00 |
 | PET backsheet | crystallization | linear | 2 | 500, 1000 | 30 | 30.0% | 0.0759058 | 0.0894263 | -0.30 |
 | PET backsheet | crystallization | power_law | 2 | 500, 1000 | 30 | 30.0% | 0.0515861 | 0.0589874 | +0.12 |
 | PET backsheet | crystallization | random_forest | 2 | 500, 1000 | 30 | 30.0% | 0.0421634 | 0.0534033 | +0.28 |
 | PET backsheet | crystallization | gradient_boosting | 2 | 500, 1000 | 30 | 30.0% | 0.0421867 | 0.0530116 | +0.28 |
 | PET backsheet | crystallization | gaussian_process | 2 | 500, 1000 | 30 | 0.0% | 0.0912314 | 0.0985361 | -0.56 |
+| PET backsheet | crystallization | first_order | 2 | 500, 1000 | 30 | 30.0% | 0.0761953 | 0.0896685 | -0.30 |
+| PET backsheet | crystallization | isotonic | 2 | 500, 1000 | 30 | 0.0% | 0.0634705 | 0.0689773 | -0.08 |
 | PET backsheet | crystallization | constant_baseline | 2 | 500, 1000 | 30 | 20.0% | 0.0585709 | 0.0724482 | +0.00 |
 | PET backsheet | hydrolysis | linear | 2 | 500, 1000 | 30 | 100.0% | 0.249896 | 0.289067 | -0.30 |
 | PET backsheet | hydrolysis | power_law | 2 | 500, 1000 | 30 | 100.0% | 0.152095 | 0.162622 | +0.21 |
 | PET backsheet | hydrolysis | random_forest | 2 | 500, 1000 | 30 | 100.0% | 0.181317 | 0.202881 | +0.06 |
 | PET backsheet | hydrolysis | gradient_boosting | 2 | 500, 1000 | 30 | 100.0% | 0.181441 | 0.202077 | +0.06 |
 | PET backsheet | hydrolysis | gaussian_process | 2 | 500, 1000 | 30 | 100.0% | 0.29824 | 0.324497 | -0.55 |
+| PET backsheet | hydrolysis | first_order | 2 | 500, 1000 | 30 | 100.0% | 0.25086 | 0.289892 | -0.30 |
+| PET backsheet | hydrolysis | isotonic | 2 | 500, 1000 | 30 | 100.0% | 0.200476 | 0.209948 | -0.04 |
 | PET backsheet | hydrolysis | constant_baseline | 2 | 500, 1000 | 30 | 100.0% | 0.192437 | 0.262362 | +0.00 |
 | PET backsheet | oxidation | linear | 2 | 500, 1000 | 30 | 0.0% | 0.147968 | 0.157461 | -0.18 |
 | PET backsheet | oxidation | power_law | 2 | 500, 1000 | 30 | 0.0% | 0.0129338 | 0.0167488 | +0.90 |
 | PET backsheet | oxidation | random_forest | 2 | 500, 1000 | 30 | 0.0% | 0.0127246 | 0.0183388 | +0.90 |
 | PET backsheet | oxidation | gradient_boosting | 2 | 500, 1000 | 30 | 0.0% | 0.012298 | 0.0178006 | +0.90 |
 | PET backsheet | oxidation | gaussian_process | 2 | 500, 1000 | 30 | 0.0% | 0.158675 | 0.160102 | -0.27 |
+| PET backsheet | oxidation | first_order | 2 | 500, 1000 | 30 | 0.0% | 0.14833 | 0.157797 | -0.19 |
+| PET backsheet | oxidation | isotonic | 2 | 500, 1000 | 30 | 0.0% | 0.0762101 | 0.108302 | +0.39 |
 | PET backsheet | oxidation | constant_baseline | 2 | 500, 1000 | 30 | 0.0% | 0.124916 | 0.126526 | +0.00 |
 | PET film | ChainScission | linear | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 96.3% | 0.0474537 | 0.060643 | -0.03 |
 | PET film | ChainScission | power_law | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 96.3% | 0.0476444 | 0.0611118 | -0.03 |
 | PET film | ChainScission | random_forest | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 88.9% | 0.0512077 | 0.0657204 | -0.11 |
 | PET film | ChainScission | gradient_boosting | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 88.9% | 0.0514423 | 0.0658639 | -0.11 |
 | PET film | ChainScission | gaussian_process | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 100.0% | 0.0466331 | 0.0585644 | -0.01 |
+| PET film | ChainScission | first_order | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 96.3% | 0.0463985 | 0.0601034 | -0.00 |
+| PET film | ChainScission | isotonic | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 92.6% | 0.0503313 | 0.0638967 | -0.09 |
 | PET film | ChainScission | constant_baseline | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 100.0% | 0.0462525 | 0.0582208 | +0.00 |
 | PET film | Crystallization | linear | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 88.9% | 0.00181894 | 0.00228751 | +0.35 |
 | PET film | Crystallization | power_law | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 88.9% | 0.00124764 | 0.00189465 | +0.56 |
 | PET film | Crystallization | random_forest | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 88.9% | 0.00145475 | 0.00236081 | +0.48 |
 | PET film | Crystallization | gradient_boosting | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 88.9% | 0.00152104 | 0.00252344 | +0.46 |
 | PET film | Crystallization | gaussian_process | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 77.8% | 0.00217562 | 0.00261206 | +0.23 |
+| PET film | Crystallization | first_order | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 88.9% | 0.00182207 | 0.00229058 | +0.35 |
+| PET film | Crystallization | isotonic | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 88.9% | 0.00121143 | 0.0018988 | +0.57 |
 | PET film | Crystallization | constant_baseline | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 70.4% | 0.00281829 | 0.00368908 | +0.00 |
 | PET film | FundAbsEdge | linear | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 51.9% | 15.8851 | 19.4848 | +0.48 |
 | PET film | FundAbsEdge | power_law | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 59.3% | 12.405 | 14.8906 | +0.60 |
 | PET film | FundAbsEdge | random_forest | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 48.1% | 24.4346 | 30.9982 | +0.21 |
 | PET film | FundAbsEdge | gradient_boosting | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 44.4% | 24.5423 | 30.903 | +0.20 |
 | PET film | FundAbsEdge | gaussian_process | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 88.9% | 6.39655 | 7.92461 | +0.79 |
+| PET film | FundAbsEdge | first_order | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 92.6% | 6.40581 | 8.14973 | +0.79 |
+| PET film | FundAbsEdge | isotonic | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 81.5% | 7.5302 | 9.64424 | +0.76 |
 | PET film | FundAbsEdge | constant_baseline | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 3.7% | 30.7731 | 32.6891 | +0.00 |
 | PET film | UVStabBleaching | linear | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 55.6% | 13.3191 | 16.4246 | +0.57 |
 | PET film | UVStabBleaching | power_law | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 77.8% | 9.42757 | 11.26 | +0.70 |
 | PET film | UVStabBleaching | random_forest | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 44.4% | 24.4306 | 29.691 | +0.22 |
 | PET film | UVStabBleaching | gradient_boosting | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 40.7% | 24.5897 | 29.6252 | +0.21 |
 | PET film | UVStabBleaching | gaussian_process | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 96.3% | 5.46766 | 6.63204 | +0.82 |
+| PET film | UVStabBleaching | first_order | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 100.0% | 5.98028 | 7.278 | +0.81 |
+| PET film | UVStabBleaching | isotonic | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 88.9% | 6.7694 | 8.50141 | +0.78 |
 | PET film | UVStabBleaching | constant_baseline | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 7.4% | 31.2376 | 33.8336 | +0.00 |
 | PET film | YI | linear | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 37.0% | 0.216517 | 0.258576 | +0.71 |
 | PET film | YI | power_law | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 70.4% | 0.120207 | 0.146029 | +0.84 |
 | PET film | YI | random_forest | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 25.9% | 0.36459 | 0.43042 | +0.52 |
 | PET film | YI | gradient_boosting | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 29.6% | 0.368129 | 0.438777 | +0.51 |
 | PET film | YI | gaussian_process | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 70.4% | 0.110447 | 0.136361 | +0.85 |
+| PET film | YI | first_order | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 37.0% | 0.217613 | 0.259704 | +0.71 |
+| PET film | YI | isotonic | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 74.1% | 0.139056 | 0.169479 | +0.82 |
 | PET film | YI | constant_baseline | 6 | 168, 336, 504, 672, 840, 1008 | 27 | 18.5% | 0.757885 | 0.952376 | +0.00 |
 
 ### Forward chaining
@@ -238,61 +292,193 @@ A **constant baseline** predicts the training mean and ignores dose. **Skill** i
 | PET backsheet | YI | random_forest | 1 | 1500 | 32 | 50.0% | 0.30612 | 0.337209 | +0.90 |
 | PET backsheet | YI | gradient_boosting | 1 | 1500 | 32 | 50.0% | 0.320652 | 0.350454 | +0.89 |
 | PET backsheet | YI | gaussian_process | 1 | 1500 | 32 | 50.0% | 0.305322 | 0.336484 | +0.90 |
+| PET backsheet | YI | first_order | 1 | 1500 | 32 | 0.0% | 0.770846 | 0.783711 | +0.74 |
+| PET backsheet | YI | isotonic | 1 | 1500 | 32 | 50.0% | 0.305 | 0.336192 | +0.90 |
 | PET backsheet | YI | constant_baseline | 1 | 1500 | 32 | 0.0% | 2.94872 | 2.95211 | +0.00 |
 | PET backsheet | crystallization | linear | 1 | 1500 | 32 | 25.0% | 0.190495 | 0.26837 | +0.35 |
 | PET backsheet | crystallization | power_law | 1 | 1500 | 32 | 25.0% | 0.188796 | 0.267166 | +0.35 |
 | PET backsheet | crystallization | random_forest | 1 | 1500 | 32 | 0.0% | 0.231209 | 0.298649 | +0.21 |
 | PET backsheet | crystallization | gradient_boosting | 1 | 1500 | 32 | 0.0% | 0.231552 | 0.298915 | +0.21 |
 | PET backsheet | crystallization | gaussian_process | 1 | 1500 | 32 | 0.0% | 0.223881 | 0.293013 | +0.23 |
+| PET backsheet | crystallization | first_order | 1 | 1500 | 32 | 25.0% | 0.190876 | 0.26864 | +0.35 |
+| PET backsheet | crystallization | isotonic | 1 | 1500 | 32 | 0.0% | 0.231195 | 0.298639 | +0.21 |
 | PET backsheet | crystallization | constant_baseline | 1 | 1500 | 32 | 0.0% | 0.291541 | 0.347462 | +0.00 |
 | PET backsheet | hydrolysis | linear | 1 | 1500 | 32 | 50.0% | 0.650591 | 0.909138 | +0.33 |
 | PET backsheet | hydrolysis | power_law | 1 | 1500 | 32 | 50.0% | 0.650591 | 0.817977 | +0.33 |
 | PET backsheet | hydrolysis | random_forest | 1 | 1500 | 32 | 50.0% | 0.722871 | 0.996314 | +0.25 |
 | PET backsheet | hydrolysis | gradient_boosting | 1 | 1500 | 32 | 50.0% | 0.724301 | 0.997352 | +0.25 |
 | PET backsheet | hydrolysis | gaussian_process | 1 | 1500 | 32 | 50.0% | 0.747536 | 1.01435 | +0.23 |
+| PET backsheet | hydrolysis | first_order | 1 | 1500 | 32 | 50.0% | 0.650591 | 0.910111 | +0.33 |
+| PET backsheet | hydrolysis | isotonic | 1 | 1500 | 32 | 50.0% | 0.722843 | 0.996294 | +0.25 |
 | PET backsheet | hydrolysis | constant_baseline | 1 | 1500 | 32 | 50.0% | 0.969055 | 1.18708 | +0.00 |
 | PET backsheet | oxidation | linear | 1 | 1500 | 32 | 0.0% | 0.36367 | 0.448339 | +0.08 |
 | PET backsheet | oxidation | power_law | 1 | 1500 | 32 | 25.0% | 0.248039 | 0.360937 | +0.37 |
 | PET backsheet | oxidation | random_forest | 1 | 1500 | 32 | 0.0% | 0.369657 | 0.45321 | +0.06 |
 | PET backsheet | oxidation | gradient_boosting | 1 | 1500 | 32 | 0.0% | 0.369808 | 0.453333 | +0.06 |
 | PET backsheet | oxidation | gaussian_process | 1 | 1500 | 32 | 0.0% | 0.39524 | 0.474307 | +0.00 |
+| PET backsheet | oxidation | first_order | 1 | 1500 | 32 | 0.0% | 0.363811 | 0.448454 | +0.08 |
+| PET backsheet | oxidation | isotonic | 1 | 1500 | 32 | 0.0% | 0.369657 | 0.453209 | +0.06 |
 | PET backsheet | oxidation | constant_baseline | 1 | 1500 | 32 | 0.0% | 0.39524 | 0.474307 | +0.00 |
 | PET film | ChainScission | linear | 5 | 504, 672, 840, 1008, 1176 | 15 | 93.3% | 0.0460649 | 0.0612491 | -0.26 |
 | PET film | ChainScission | power_law | 5 | 504, 672, 840, 1008, 1176 | 15 | 60.0% | 0.212258 | 0.315892 | -4.82 |
 | PET film | ChainScission | random_forest | 5 | 504, 672, 840, 1008, 1176 | 15 | 93.3% | 0.0407662 | 0.0533112 | -0.12 |
 | PET film | ChainScission | gradient_boosting | 5 | 504, 672, 840, 1008, 1176 | 15 | 93.3% | 0.0421046 | 0.0545302 | -0.15 |
 | PET film | ChainScission | gaussian_process | 5 | 504, 672, 840, 1008, 1176 | 15 | 100.0% | 0.0364554 | 0.0479563 | +0.00 |
+| PET film | ChainScission | first_order | 5 | 504, 672, 840, 1008, 1176 | 15 | 93.3% | 0.0436175 | 0.0596118 | -0.20 |
+| PET film | ChainScission | isotonic | 5 | 504, 672, 840, 1008, 1176 | 15 | 93.3% | 0.0429025 | 0.0578516 | -0.18 |
 | PET film | ChainScission | constant_baseline | 5 | 504, 672, 840, 1008, 1176 | 15 | 100.0% | 0.0364554 | 0.0479563 | +0.00 |
 | PET film | Crystallization | linear | 5 | 504, 672, 840, 1008, 1176 | 15 | 80.0% | 0.00249159 | 0.00338036 | +0.41 |
 | PET film | Crystallization | power_law | 5 | 504, 672, 840, 1008, 1176 | 15 | 60.0% | 0.00411001 | 0.00570241 | +0.02 |
 | PET film | Crystallization | random_forest | 5 | 504, 672, 840, 1008, 1176 | 15 | 80.0% | 0.00243377 | 0.00341266 | +0.42 |
 | PET film | Crystallization | gradient_boosting | 5 | 504, 672, 840, 1008, 1176 | 15 | 80.0% | 0.00241379 | 0.00336065 | +0.42 |
 | PET film | Crystallization | gaussian_process | 5 | 504, 672, 840, 1008, 1176 | 15 | 60.0% | 0.00327021 | 0.00407648 | +0.22 |
+| PET film | Crystallization | first_order | 5 | 504, 672, 840, 1008, 1176 | 15 | 80.0% | 0.0025408 | 0.00339835 | +0.39 |
+| PET film | Crystallization | isotonic | 5 | 504, 672, 840, 1008, 1176 | 15 | 80.0% | 0.00239907 | 0.00335214 | +0.43 |
 | PET film | Crystallization | constant_baseline | 5 | 504, 672, 840, 1008, 1176 | 15 | 53.3% | 0.00419694 | 0.00534082 | +0.00 |
 | PET film | FundAbsEdge | linear | 5 | 504, 672, 840, 1008, 1176 | 15 | 0.0% | 37.027 | 37.6118 | +0.27 |
 | PET film | FundAbsEdge | power_law | 5 | 504, 672, 840, 1008, 1176 | 15 | 20.0% | 15.8496 | 17.0662 | +0.69 |
 | PET film | FundAbsEdge | random_forest | 5 | 504, 672, 840, 1008, 1176 | 15 | 80.0% | 8.75905 | 10.7081 | +0.83 |
 | PET film | FundAbsEdge | gradient_boosting | 5 | 504, 672, 840, 1008, 1176 | 15 | 80.0% | 8.17325 | 10.1032 | +0.84 |
 | PET film | FundAbsEdge | gaussian_process | 5 | 504, 672, 840, 1008, 1176 | 15 | 66.7% | 10.6735 | 13.1946 | +0.79 |
+| PET film | FundAbsEdge | first_order | 5 | 504, 672, 840, 1008, 1176 | 15 | 80.0% | 7.80436 | 10.2043 | +0.85 |
+| PET film | FundAbsEdge | isotonic | 5 | 504, 672, 840, 1008, 1176 | 15 | 80.0% | 7.90935 | 9.85165 | +0.84 |
 | PET film | FundAbsEdge | constant_baseline | 5 | 504, 672, 840, 1008, 1176 | 15 | 0.0% | 50.4824 | 50.797 | +0.00 |
 | PET film | UVStabBleaching | linear | 5 | 504, 672, 840, 1008, 1176 | 15 | 0.0% | 31.8335 | 32.294 | +0.41 |
 | PET film | UVStabBleaching | power_law | 5 | 504, 672, 840, 1008, 1176 | 15 | 53.3% | 12.4183 | 14.0221 | +0.77 |
 | PET film | UVStabBleaching | random_forest | 5 | 504, 672, 840, 1008, 1176 | 15 | 60.0% | 11.6363 | 12.7022 | +0.78 |
 | PET film | UVStabBleaching | gradient_boosting | 5 | 504, 672, 840, 1008, 1176 | 15 | 66.7% | 10.5732 | 11.8135 | +0.80 |
 | PET film | UVStabBleaching | gaussian_process | 5 | 504, 672, 840, 1008, 1176 | 15 | 66.7% | 10.4497 | 12.4543 | +0.81 |
+| PET film | UVStabBleaching | first_order | 5 | 504, 672, 840, 1008, 1176 | 15 | 93.3% | 8.05897 | 9.443 | +0.85 |
+| PET film | UVStabBleaching | isotonic | 5 | 504, 672, 840, 1008, 1176 | 15 | 66.7% | 10.1997 | 11.5071 | +0.81 |
 | PET film | UVStabBleaching | constant_baseline | 5 | 504, 672, 840, 1008, 1176 | 15 | 0.0% | 53.6846 | 53.9582 | +0.00 |
 | PET film | YI | linear | 5 | 504, 672, 840, 1008, 1176 | 15 | 33.3% | 0.36833 | 0.430747 | +0.72 |
 | PET film | YI | power_law | 5 | 504, 672, 840, 1008, 1176 | 15 | 40.0% | 1.13638 | 1.72647 | +0.14 |
 | PET film | YI | random_forest | 5 | 504, 672, 840, 1008, 1176 | 15 | 0.0% | 0.608793 | 0.663449 | +0.54 |
 | PET film | YI | gradient_boosting | 5 | 504, 672, 840, 1008, 1176 | 15 | 0.0% | 0.545 | 0.582041 | +0.59 |
 | PET film | YI | gaussian_process | 5 | 504, 672, 840, 1008, 1176 | 15 | 13.3% | 0.613367 | 0.635447 | +0.54 |
+| PET film | YI | first_order | 5 | 504, 672, 840, 1008, 1176 | 15 | 33.3% | 0.371792 | 0.434137 | +0.72 |
+| PET film | YI | isotonic | 5 | 504, 672, 840, 1008, 1176 | 15 | 0.0% | 0.539689 | 0.576186 | +0.59 |
 | PET film | YI | constant_baseline | 5 | 504, 672, 840, 1008, 1176 | 15 | 0.0% | 1.32518 | 1.47758 | +0.00 |
 
-402 cross-validation fits; 0 failed; 9 emitted fit warnings (listed in `cv_folds.csv`). Backsheet leave-one-level-out has only two folds and forward chaining one, so this mainly strengthens the PET film evidence.
+536 cross-validation fits; 0 failed; 9 emitted fit warnings (listed in `cv_folds.csv`). Backsheet leave-one-level-out has only two folds and forward chaining one, so this mainly strengthens the PET film evidence.
+
+## Prediction intervals (nominal 90%)
+
+**Conformal:** for each cross-validation fold, the model is cross-validated again inside that fold's training levels with the same scheme. The 90% half-width is the conformal quantile of those inner errors (it needs at least 9). The held-out level only measures **coverage**: the share of its readings inside the interval. **GP posterior:** the Gaussian process's own interval, prediction ± 1.645 standard deviations. Readings at one level are correlated, so coverage is measured, not guaranteed. Folds too small to calibrate are skipped and counted, never filled in. Details are in `interval_metrics.csv` and `interval_predictions.csv`.
+
+**Interval within ±10%** is the share of predictions whose 90% interval fits inside ±10% of the prediction. That is when the model itself can claim the target with 90% confidence.
+
+- Leave one level out, Conformal: coverage median 88.9% (range 74.1%–100.0%) over 35 model/property rows, 945 readings.
+
+- Leave one level out, GP posterior: coverage median 81.5% (range 70.4%–100.0%) over 9 model/property rows, 255 readings.
+
+- Forward chaining, Conformal: coverage median 100.0% (range 16.7%–100.0%) over 35 model/property rows, 210 readings.
+
+- Forward chaining, GP posterior: coverage median 50.0% (range 0.0%–100.0%) over 9 model/property rows, 203 readings.
+
+Not evaluable (too few levels for calibration): PET backsheet forward chaining conformal; PET backsheet leave one level out conformal.
+
+### Intervals: leave one level out
+
+| Material | Property | Model | Method | Folds used / skipped | n test | Coverage | Median half-width / actual | Interval within ±10% |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| PET backsheet | YI | gaussian_process | gp_posterior | 2 / 0 | 30 | 100.0% | 86.3% | 0.0% |
+| PET backsheet | crystallization | gaussian_process | gp_posterior | 2 / 0 | 30 | 100.0% | 133.1% | 0.0% |
+| PET backsheet | hydrolysis | gaussian_process | gp_posterior | 2 / 0 | 30 | 100.0% | 17.8% | 0.0% |
+| PET backsheet | oxidation | gaussian_process | gp_posterior | 2 / 0 | 30 | 100.0% | 17392.4% | 0.0% |
+| PET film | ChainScission | linear | conformal | 6 / 0 | 27 | 88.9% | 8.9% | 88.9% |
+| PET film | ChainScission | power_law | conformal | 6 / 0 | 27 | 92.6% | 9.5% | 88.9% |
+| PET film | ChainScission | random_forest | conformal | 6 / 0 | 27 | 85.2% | 10.1% | 48.1% |
+| PET film | ChainScission | gradient_boosting | conformal | 6 / 0 | 27 | 85.2% | 10.1% | 48.1% |
+| PET film | ChainScission | gaussian_process | conformal | 6 / 0 | 27 | 88.9% | 8.2% | 100.0% |
+| PET film | ChainScission | gaussian_process | gp_posterior | 6 / 0 | 27 | 77.8% | 7.5% | 100.0% |
+| PET film | ChainScission | first_order | conformal | 6 / 0 | 27 | 88.9% | 8.9% | 100.0% |
+| PET film | ChainScission | isotonic | conformal | 6 / 0 | 27 | 81.5% | 9.5% | 70.4% |
+| PET film | Crystallization | linear | conformal | 6 / 0 | 27 | 88.9% | 19.2% | 0.0% |
+| PET film | Crystallization | power_law | conformal | 6 / 0 | 27 | 92.6% | 18.6% | 0.0% |
+| PET film | Crystallization | random_forest | conformal | 6 / 0 | 27 | 88.9% | 26.2% | 14.8% |
+| PET film | Crystallization | gradient_boosting | conformal | 6 / 0 | 27 | 81.5% | 28.6% | 14.8% |
+| PET film | Crystallization | gaussian_process | conformal | 6 / 0 | 27 | 85.2% | 19.0% | 11.1% |
+| PET film | Crystallization | gaussian_process | gp_posterior | 6 / 0 | 27 | 70.4% | 11.9% | 33.3% |
+| PET film | Crystallization | first_order | conformal | 6 / 0 | 27 | 88.9% | 19.3% | 0.0% |
+| PET film | Crystallization | isotonic | conformal | 6 / 0 | 27 | 88.9% | 18.5% | 11.1% |
+| PET film | FundAbsEdge | linear | conformal | 6 / 0 | 27 | 88.9% | 27.1% | 0.0% |
+| PET film | FundAbsEdge | power_law | conformal | 6 / 0 | 27 | 74.1% | 21.3% | 25.9% |
+| PET film | FundAbsEdge | random_forest | conformal | 6 / 0 | 27 | 74.1% | 40.1% | 25.9% |
+| PET film | FundAbsEdge | gradient_boosting | conformal | 6 / 0 | 27 | 74.1% | 39.9% | 25.9% |
+| PET film | FundAbsEdge | gaussian_process | conformal | 6 / 0 | 27 | 96.3% | 12.7% | 18.5% |
+| PET film | FundAbsEdge | gaussian_process | gp_posterior | 6 / 0 | 27 | 81.5% | 8.5% | 66.7% |
+| PET film | FundAbsEdge | first_order | conformal | 6 / 0 | 27 | 85.2% | 10.5% | 48.1% |
+| PET film | FundAbsEdge | isotonic | conformal | 6 / 0 | 27 | 100.0% | 16.4% | 0.0% |
+| PET film | UVStabBleaching | linear | conformal | 6 / 0 | 27 | 81.5% | 23.5% | 0.0% |
+| PET film | UVStabBleaching | power_law | conformal | 6 / 0 | 27 | 74.1% | 14.1% | 25.9% |
+| PET film | UVStabBleaching | random_forest | conformal | 6 / 0 | 27 | 74.1% | 36.0% | 25.9% |
+| PET film | UVStabBleaching | gradient_boosting | conformal | 6 / 0 | 27 | 74.1% | 35.7% | 25.9% |
+| PET film | UVStabBleaching | gaussian_process | conformal | 6 / 0 | 27 | 92.6% | 10.2% | 44.4% |
+| PET film | UVStabBleaching | gaussian_process | gp_posterior | 6 / 0 | 27 | 77.8% | 7.7% | 81.5% |
+| PET film | UVStabBleaching | first_order | conformal | 6 / 0 | 27 | 85.2% | 9.0% | 66.7% |
+| PET film | UVStabBleaching | isotonic | conformal | 6 / 0 | 27 | 100.0% | 14.1% | 0.0% |
+| PET film | YI | linear | conformal | 6 / 0 | 27 | 88.9% | 21.4% | 7.4% |
+| PET film | YI | power_law | conformal | 6 / 0 | 27 | 96.3% | 13.3% | 33.3% |
+| PET film | YI | random_forest | conformal | 6 / 0 | 27 | 96.3% | 40.0% | 0.0% |
+| PET film | YI | gradient_boosting | conformal | 6 / 0 | 27 | 96.3% | 42.5% | 0.0% |
+| PET film | YI | gaussian_process | conformal | 6 / 0 | 27 | 92.6% | 17.7% | 33.3% |
+| PET film | YI | gaussian_process | gp_posterior | 6 / 0 | 27 | 70.4% | 7.7% | 74.1% |
+| PET film | YI | first_order | conformal | 6 / 0 | 27 | 88.9% | 21.4% | 7.4% |
+| PET film | YI | isotonic | conformal | 6 / 0 | 27 | 74.1% | 15.2% | 18.5% |
+
+### Intervals: forward chaining
+
+| Material | Property | Model | Method | Folds used / skipped | n test | Coverage | Median half-width / actual | Interval within ±10% |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| PET backsheet | YI | gaussian_process | gp_posterior | 1 / 0 | 32 | 100.0% | 38.9% | 0.0% |
+| PET backsheet | crystallization | gaussian_process | gp_posterior | 1 / 0 | 32 | 25.0% | 16.1% | 0.0% |
+| PET backsheet | hydrolysis | gaussian_process | gp_posterior | 1 / 0 | 32 | 50.0% | 5.3% | 100.0% |
+| PET backsheet | oxidation | gaussian_process | gp_posterior | 1 / 0 | 32 | 0.0% | 10.1% | 0.0% |
+| PET film | ChainScission | linear | conformal | 3 / 2 | 6 | 100.0% | 13.8% | 0.0% |
+| PET film | ChainScission | power_law | conformal | 3 / 2 | 6 | 100.0% | 50.9% | 0.0% |
+| PET film | ChainScission | random_forest | conformal | 3 / 2 | 6 | 100.0% | 11.3% | 0.0% |
+| PET film | ChainScission | gradient_boosting | conformal | 3 / 2 | 6 | 100.0% | 11.1% | 0.0% |
+| PET film | ChainScission | gaussian_process | conformal | 3 / 2 | 6 | 100.0% | 10.0% | 100.0% |
+| PET film | ChainScission | gaussian_process | gp_posterior | 5 / 0 | 15 | 93.3% | 8.0% | 100.0% |
+| PET film | ChainScission | first_order | conformal | 3 / 2 | 6 | 100.0% | 13.7% | 0.0% |
+| PET film | ChainScission | isotonic | conformal | 3 / 2 | 6 | 100.0% | 12.9% | 0.0% |
+| PET film | Crystallization | linear | conformal | 3 / 2 | 6 | 50.0% | 14.1% | 50.0% |
+| PET film | Crystallization | power_law | conformal | 3 / 2 | 6 | 33.3% | 16.8% | 0.0% |
+| PET film | Crystallization | random_forest | conformal | 3 / 2 | 6 | 50.0% | 14.7% | 50.0% |
+| PET film | Crystallization | gradient_boosting | conformal | 3 / 2 | 6 | 50.0% | 14.5% | 50.0% |
+| PET film | Crystallization | gaussian_process | conformal | 3 / 2 | 6 | 50.0% | 16.2% | 0.0% |
+| PET film | Crystallization | gaussian_process | gp_posterior | 5 / 0 | 15 | 26.7% | 4.2% | 80.0% |
+| PET film | Crystallization | first_order | conformal | 3 / 2 | 6 | 50.0% | 14.1% | 50.0% |
+| PET film | Crystallization | isotonic | conformal | 3 / 2 | 6 | 50.0% | 14.5% | 50.0% |
+| PET film | FundAbsEdge | linear | conformal | 3 / 2 | 6 | 83.3% | 38.5% | 0.0% |
+| PET film | FundAbsEdge | power_law | conformal | 3 / 2 | 6 | 100.0% | 27.6% | 0.0% |
+| PET film | FundAbsEdge | random_forest | conformal | 3 / 2 | 6 | 100.0% | 17.8% | 0.0% |
+| PET film | FundAbsEdge | gradient_boosting | conformal | 3 / 2 | 6 | 100.0% | 17.2% | 0.0% |
+| PET film | FundAbsEdge | gaussian_process | conformal | 3 / 2 | 6 | 100.0% | 24.8% | 0.0% |
+| PET film | FundAbsEdge | gaussian_process | gp_posterior | 5 / 0 | 15 | 93.3% | 23.0% | 0.0% |
+| PET film | FundAbsEdge | first_order | conformal | 3 / 2 | 6 | 100.0% | 22.7% | 0.0% |
+| PET film | FundAbsEdge | isotonic | conformal | 3 / 2 | 6 | 100.0% | 16.9% | 0.0% |
+| PET film | UVStabBleaching | linear | conformal | 3 / 2 | 6 | 83.3% | 35.3% | 0.0% |
+| PET film | UVStabBleaching | power_law | conformal | 3 / 2 | 6 | 100.0% | 24.9% | 0.0% |
+| PET film | UVStabBleaching | random_forest | conformal | 3 / 2 | 6 | 100.0% | 19.8% | 0.0% |
+| PET film | UVStabBleaching | gradient_boosting | conformal | 3 / 2 | 6 | 100.0% | 19.0% | 0.0% |
+| PET film | UVStabBleaching | gaussian_process | conformal | 3 / 2 | 6 | 100.0% | 24.7% | 0.0% |
+| PET film | UVStabBleaching | gaussian_process | gp_posterior | 5 / 0 | 15 | 93.3% | 21.6% | 0.0% |
+| PET film | UVStabBleaching | first_order | conformal | 3 / 2 | 6 | 100.0% | 20.0% | 0.0% |
+| PET film | UVStabBleaching | isotonic | conformal | 3 / 2 | 6 | 100.0% | 18.8% | 0.0% |
+| PET film | YI | linear | conformal | 3 / 2 | 6 | 16.7% | 11.5% | 0.0% |
+| PET film | YI | power_law | conformal | 3 / 2 | 6 | 100.0% | 86.8% | 0.0% |
+| PET film | YI | random_forest | conformal | 3 / 2 | 6 | 16.7% | 17.6% | 0.0% |
+| PET film | YI | gradient_boosting | conformal | 3 / 2 | 6 | 33.3% | 17.0% | 0.0% |
+| PET film | YI | gaussian_process | conformal | 3 / 2 | 6 | 100.0% | 24.3% | 0.0% |
+| PET film | YI | gaussian_process | gp_posterior | 5 / 0 | 15 | 13.3% | 14.2% | 0.0% |
+| PET film | YI | first_order | conformal | 3 / 2 | 6 | 16.7% | 11.6% | 0.0% |
+| PET film | YI | isotonic | conformal | 3 / 2 | 6 | 33.3% | 16.9% | 0.0% |
 
 ## Fit failures and warnings
 
-90 benchmark rows; 0 failed fits/predictions; 1 rows with fit warnings. Failures remain in the result tables.
+126 benchmark rows; 0 failed fits/predictions; 1 rows with fit warnings. Failures remain in the result tables.
 
 | property | model | protocol | fit_warnings |
 | --- | --- | --- | --- |
@@ -301,6 +487,8 @@ A **constant baseline** predicts the training mean and ignores dose. **Skill** i
 ## Reliability and limitations
 
 The app marks a model **unreliable** if either protocol has an unavailable or less-than-80% within-10% share, or the same-dose share is unavailable or less than 80%. This 80% warning threshold was fixed in advance; it does not redefine the ±10% accuracy target. Cohorts with same-dose shares below 80%: PET backsheet YI, PET backsheet crystallization, PET backsheet hydrolysis, PET backsheet oxidation.
+
+A model is also **unreliable** if it does not beat the constant baseline (skill > 0) in both cross-validation schemes, or if that evidence is missing. This rule was added after the baseline check found that some ±10% passes, such as PET film ChainScission, were also achieved by a dose-blind constant. It can only add warnings, never remove them. Inside their training range, 10 of 63 deployed model/property combinations pass every reliability check: PET film Crystallization (linear), PET film Crystallization (random_forest), PET film Crystallization (gradient_boosting), PET film Crystallization (first_order), PET film Crystallization (isotonic), PET film FundAbsEdge (gaussian_process), PET film FundAbsEdge (first_order), PET film FundAbsEdge (isotonic), PET film UVStabBleaching (gaussian_process), PET film UVStabBleaching (first_order).
 
 A dose outside the deployed model's training range, or a mismatch with its documented conditions, is **out of range**. Being inside a numerical range does not establish reliability. There is no verified transfer to outdoor exposure, other temperatures/humidities, other grades, formulations, additives or unmeasured engineering properties.
 
