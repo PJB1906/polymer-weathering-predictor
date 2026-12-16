@@ -144,6 +144,16 @@ def interval_sections(directory: Path) -> list[str]:
         lines = skipped.groupby(["material", "scheme", "method"]).size().reset_index()
         sections.append("Not evaluable (too few levels for calibration): " + "; ".join(
             f"{r.material} {SCHEME_LABELS[r.scheme].lower()} {r.method}" for r in lines.itertuples()) + ".")
+    deployed_path = directory / "deployed_intervals.csv"
+    if deployed_path.is_file():
+        deployed = pd.read_csv(deployed_path, keep_default_na=False)
+        by_material = deployed.groupby("material")["status"].apply(lambda s: f"{int((s == 'ok').sum())}/{len(s)}")
+        sections.append(
+            "**Intervals in the app.** Each deployed model gets a 90% conformal half-width, calibrated by "
+            "leave-one-level-out inside its own training rows, so its held-out level stays unused. The app "
+            "uses it for the prediction interval and the time-to-threshold band, inside the training range only. "
+            "Available: " + "; ".join(f"{m} {v}" for m, v in by_material.items())
+            + ". Unavailable cases are listed with their reason in `deployed_intervals.csv`.")
     for scheme in ("leave_one_level_out", "forward_chaining"):
         subset = done[done["scheme"] == scheme]
         view = pd.DataFrame({

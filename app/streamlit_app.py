@@ -77,7 +77,8 @@ def main():
     import pandas as pd
     from src.models import DEFAULT_MODEL, MODEL_NAMES
     from src.predict import (
-        MIN_SKILL, RELIABILITY_THRESHOLD, assess_prediction, load_catalog, load_cv_skill, predict_values,
+        MIN_SKILL, RELIABILITY_THRESHOLD, assess_prediction, load_catalog, load_cv_skill,
+        load_deployed_intervals, predict_values, time_to_threshold,
     )
 
     try:
@@ -87,6 +88,9 @@ def main():
         with closing(sqlite3.connect(paths["database"])) as connection:
             measurements = pd.read_sql_query("SELECT * FROM measurements", connection)
         all_skills = load_cv_skill(ROOT / "reports/cv_metrics.csv")
+        deployed_intervals = load_deployed_intervals(ROOT / "reports/deployed_intervals.csv")
+        coverage_path = ROOT / "reports/interval_metrics.csv"
+        interval_metrics = pd.read_csv(coverage_path) if coverage_path.is_file() else pd.DataFrame()
         cv_path = ROOT / "reports/cv_metrics.csv"
         cv_metrics = pd.read_csv(cv_path) if cv_path.is_file() else pd.DataFrame()
     except (OSError, ValueError, sqlite3.Error) as exc:
@@ -193,6 +197,23 @@ def main():
         st.warning("NEAR ZERO — Relative percentage error is unstable; assess absolute error and confirm with physical testing.")
     for caution in assessment["cautions"]:
         st.info(caution)
+    interval = deployed_intervals.get((cohort, model_name), {})
+    halfwidth = interval.get("halfwidth")
+    lower, upper = float(entry["training_min"]), float(entry["training_max"])
+    if halfwidth is not None and lower <= dose <= upper:
+        coverage = None
+        if len(interval_metrics):
+            match = interval_metrics[(interval_metrics["group_id"] == cohort) & (interval_metrics["model"] == model_name)
+                                     & (interval_metrics["scheme"] == "leave_one_level_out")
+                                     & (interval_metrics["method"] == "conformal") & (interval_metrics["n_test"] > 0)]
+            coverage = float(match["coverage"].iloc[0]) if len(match) else None
+        coverage_text = f"{coverage:.0%}" if coverage is not None else "not measurable"
+        st.write(f"90% prediction interval: **{value - halfwidth:.6g} to {value + halfwidth:.6g}** "
+                 f"(conformal, ±{halfwidth:.4g}). Measured coverage in leave-one-level-out tests: {coverage_text}.")
+    elif halfwidth is not None:
+        st.info("No prediction interval outside the training range: the interval is calibrated for interpolation only.")
+    else:
+        st.info("Prediction interval unavailable: " + (interval.get("status") or "not generated; run `python -m src.pipeline`") + ".")
     membership = assignments[(assignments["group_id"] == cohort) & assignments["protocol"].eq("interpolation")]
     plot_data = measured.merge(membership[["record_id", "role"]], on="record_id", how="left", validate="one_to_one")
     fig, axis = plt.subplots(figsize=(9, 4.5), layout="constrained")
@@ -201,6 +222,10 @@ def main():
         points = plot_data[plot_data["role"].eq(role)]
         axis.scatter(points["dose"], points["value"], label=label, color=color, marker=marker, alpha=0.7)
     axis.plot(grid, predicted[1:], label="Model predictions (not measurements)", color="#673c91")
+    if halfwidth is not None:
+        inside = (grid >= lower) & (grid <= upper)
+        axis.fill_between(grid[inside], predicted[1:][inside] - halfwidth, predicted[1:][inside] + halfwidth,
+                          color="#673c91", alpha=0.15, label="90% conformal interval (training range only)")
     axis.scatter([dose], [value], marker="*", s=170, color="#ad2146", label="Requested prediction", zorder=5)
     axis.axvline(entry["training_max"], color="#777777", linestyle=":", label="Deployed training maximum")
     axis.set(xlabel=f"Exposure time / dose ({unit})", ylabel=f"{property_name} ({group['unit'] or 'unit unreported'})")
@@ -209,6 +234,62 @@ def main():
     st.pyplot(fig)
     plt.close(fig)
     st.caption("Measured points retain their original values. The curve is the saved model's predictions. Extrapolation and changed conditions require physical validation.")
+    _time_to_threshold_panel(st, np, entry, unit, property_name, halfwidth, assessment, predict_values, time_to_threshold)
+
+
+def _fmt_dose(value, unit):
+    return f"{value:,.0f} {unit}"
+
+
+def _time_to_threshold_panel(st, np, entry, unit, property_name, halfwidth, assessment, predict_values, time_to_threshold):
+    """Exposure at which the deployed model's prediction first reaches a user-set limit."""
+    st.subheader("Time to threshold")
+    lower, upper = float(entry["training_min"]), float(entry["training_max"])
+    start, end = predict_values(entry, [lower, upper], ROOT / "reports/models")
+    rising_default = bool(end >= start)
+    direction = st.radio("The property", ["rises to or above", "falls to or below"],
+                         index=0 if rising_default else 1, horizontal=True)
+    rising = direction == "rises to or above"
+    basis = st.radio("Threshold given as", ["absolute value", "change from predicted start"], horizontal=True)
+    half_change = 0.5 * float(end - start)
+    if basis == "absolute value":
+        limit = st.number_input(f"Threshold value of {property_name}", value=float(start + half_change), format="%.6g")
+        target = float(limit)
+    else:
+        limit = st.number_input(f"Change in {property_name} from the predicted start ({start:.6g})",
+                                value=float(half_change), format="%.6g")
+        target = float(start + limit)
+    extend = st.checkbox("Also search beyond the training range (extrapolation; no uncertainty band)", value=False)
+    inside = np.linspace(lower, upper, 2001)
+    result = time_to_threshold(inside, predict_values(entry, inside, ROOT / "reports/models"), target, rising, halfwidth)
+    central = result["central"]
+    extrapolated = False
+    if central is None and extend:
+        beyond = np.linspace(upper, 2.0 * upper, 2001)[1:]
+        central = time_to_threshold(beyond, predict_values(entry, beyond, ROOT / "reports/models"), target, rising)["central"]
+        extrapolated = central is not None
+    verb = "reaches or exceeds" if rising else "falls to or below"
+    if central is None:
+        searched = 2.0 * upper if extend else upper
+        st.info(f"The predicted {property_name} never {verb} {target:.6g} up to {_fmt_dose(searched, unit)}."
+                + ("" if extend else " Tick the box to search beyond the training range."))
+    else:
+        st.metric(f"Estimated exposure until {property_name} {verb} {target:.6g}", _fmt_dose(central, unit))
+        if extrapolated:
+            st.error(f"OUT OF RANGE — this crossing lies beyond the deployed training maximum ({_fmt_dose(upper, unit)}). "
+                     "It is an extrapolation with no calibrated uncertainty band.")
+        elif result["band_available"]:
+            earliest = _fmt_dose(result["earliest"], unit)
+            latest = (_fmt_dose(result["latest"], unit) if result["latest"] is not None
+                      else f"later than {_fmt_dose(upper, unit)} (the lower edge does not reach the threshold within the training range)")
+            st.write(f"90% band from the conformal interval: **earliest {earliest}, latest {latest}**.")
+        else:
+            st.info("No uncertainty band: this model has no calibrated interval (too few training levels or residuals).")
+    if assessment["unreliable"]:
+        st.warning("This model is flagged UNRELIABLE above; treat the time-to-threshold estimate accordingly.")
+    st.caption("The estimate is the first exposure at which the deployed model's curve reaches the threshold. "
+               "The band uses where the upper and lower 90% interval edges cross it. It is a screening estimate "
+               "for the published test conditions only, not a service-life prediction.")
 
 
 if __name__ == "__main__":

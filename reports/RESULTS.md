@@ -378,6 +378,8 @@ A **constant baseline** predicts the training mean and ignores dose. **Skill** i
 
 Not evaluable (too few levels for calibration): PET backsheet forward chaining conformal; PET backsheet leave one level out conformal.
 
+**Intervals in the app.** Each deployed model gets a 90% conformal half-width, calibrated by leave-one-level-out inside its own training rows, so its held-out level stays unused. The app uses it for the prediction interval and the time-to-threshold band, inside the training range only. Available: PET backsheet 0/28; PET film 35/35. Unavailable cases are listed with their reason in `deployed_intervals.csv`.
+
 ### Intervals: leave one level out
 
 | Material | Property | Model | Method | Folds used / skipped | n test | Coverage | Median half-width / actual | Interval within ±10% |

@@ -85,3 +85,36 @@ def test_model_no_better_than_constant_baseline_is_unreliable(app):
     _select(app, "Property").select("ChainScission").run()
     assert not app.exception
     assert any("UNRELIABLE" in w.value and "dose-blind baseline" in w.value for w in app.warning)
+
+
+def _choose(app, material, prop, model):
+    _select(app, "Material").select(material).run()
+    _select(app, "Property").select(prop).run()
+    _select(app, "Model").select(model).run()
+    assert not app.exception
+
+
+def test_time_to_threshold_shows_interval_and_band(app):
+    _choose(app, "PET film", "UVStabBleaching", "first_order")
+    assert any("Estimated exposure until" in metric.label for metric in app.metric)
+    assert any("90% prediction interval" in md.value for md in app.markdown)
+    assert any("90% band from the conformal interval" in md.value for md in app.markdown)
+
+
+def test_backsheet_has_no_interval_or_band(app):
+    assert any("Prediction interval unavailable" in info.value and "4 training levels" in info.value for info in app.info)
+    assert any("No uncertainty band" in info.value for info in app.info)
+
+
+def test_threshold_beyond_training_range_needs_opt_in_and_is_flagged(app):
+    from src.predict import load_catalog, predict_values
+    _choose(app, "PET film", "YI", "linear")
+    entry = next(e for e in load_catalog(CATALOG)["models"]
+                 if e["group"]["material"] == "PET film" and e["group"]["property"] == "YI" and e["model"] == "linear")
+    start, end = predict_values(entry, [entry["training_min"], entry["training_max"]])
+    beyond = float(end + 0.2 * (end - start))  # linear trend reaches this only after the training maximum
+    app.number_input[1].set_value(beyond).run()
+    assert any("never reaches or exceeds" in info.value and "Tick the box" in info.value for info in app.info)
+    app.checkbox[1].check().run()
+    assert not app.exception
+    assert any("OUT OF RANGE" in error.value and "extrapolation" in error.value for error in app.error)

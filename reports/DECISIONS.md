@@ -177,3 +177,19 @@
   add warnings. Result: 10 of 63 deployed pairs pass every check, all of them PET film
   spectroscopy metrics. The threshold (0) is the natural "better than a constant guess" line and
   was not tuned.
+
+## Time to threshold and prediction intervals in the app — 2026-12-16
+
+- Each deployed (interpolation-trained) model gets a 90% conformal half-width, calibrated by
+  leave-one-level-out inside its own training rows (`deployed_intervals.csv`). The interpolation
+  held-out level is never used, so the deployed model's benchmark stays valid. With only 3
+  training levels, backsheet models get no interval; this is shown, not filled in.
+- The app shows the interval only inside the training range, together with the measured
+  leave-one-level-out coverage for that model and property.
+- Time to threshold: the first dose at which the deployed curve reaches a user limit (absolute,
+  or change from the predicted start), interpolated linearly on a 2001-point grid. The band is
+  where prediction ± half-width crosses the limit; a missing latest bound is shown as
+  "later than the training maximum". Searching beyond the training range is opt-in (up to 2× the
+  training maximum), flagged OUT OF RANGE, and given no band.
+- The default limit is halfway between the predicted start and end values. It is only a
+  convenience for the input field; it is not a material specification.

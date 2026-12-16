@@ -1,0 +1,64 @@
+group_id,material,property,model,calibration,training_levels,nominal_coverage,n_residuals,halfwidth,status
+b91ec9c2fe41,PET backsheet,YI,linear,leave-one-level-out within deployed training rows,3,0.9,0,,unavailable: fewer than 4 training levels
+b91ec9c2fe41,PET backsheet,YI,power_law,leave-one-level-out within deployed training rows,3,0.9,0,,unavailable: fewer than 4 training levels
+b91ec9c2fe41,PET backsheet,YI,random_forest,leave-one-level-out within deployed training rows,3,0.9,0,,unavailable: fewer than 4 training levels
+b91ec9c2fe41,PET backsheet,YI,gradient_boosting,leave-one-level-out within deployed training rows,3,0.9,0,,unavailable: fewer than 4 training levels
+b91ec9c2fe41,PET backsheet,YI,gaussian_process,leave-one-level-out within deployed training rows,3,0.9,0,,unavailable: fewer than 4 training levels
+b91ec9c2fe41,PET backsheet,YI,first_order,leave-one-level-out within deployed training rows,3,0.9,0,,unavailable: fewer than 4 training levels
+b91ec9c2fe41,PET backsheet,YI,isotonic,leave-one-level-out within deployed training rows,3,0.9,0,,unavailable: fewer than 4 training levels
+bddb08dcb3e2,PET backsheet,crystallization,linear,leave-one-level-out within deployed training rows,3,0.9,0,,unavailable: fewer than 4 training levels
+bddb08dcb3e2,PET backsheet,crystallization,power_law,leave-one-level-out within deployed training rows,3,0.9,0,,unavailable: fewer than 4 training levels
+bddb08dcb3e2,PET backsheet,crystallization,random_forest,leave-one-level-out within deployed training rows,3,0.9,0,,unavailable: fewer than 4 training levels
+bddb08dcb3e2,PET backsheet,crystallization,gradient_boosting,leave-one-level-out within deployed training rows,3,0.9,0,,unavailable: fewer than 4 training levels
+bddb08dcb3e2,PET backsheet,crystallization,gaussian_process,leave-one-level-out within deployed training rows,3,0.9,0,,unavailable: fewer than 4 training levels
+bddb08dcb3e2,PET backsheet,crystallization,first_order,leave-one-level-out within deployed training rows,3,0.9,0,,unavailable: fewer than 4 training levels
+bddb08dcb3e2,PET backsheet,crystallization,isotonic,leave-one-level-out within deployed training rows,3,0.9,0,,unavailable: fewer than 4 training levels
+a5b763bf6834,PET backsheet,hydrolysis,linear,leave-one-level-out within deployed training rows,3,0.9,0,,unavailable: fewer than 4 training levels
+a5b763bf6834,PET backsheet,hydrolysis,power_law,leave-one-level-out within deployed training rows,3,0.9,0,,unavailable: fewer than 4 training levels
+a5b763bf6834,PET backsheet,hydrolysis,random_forest,leave-one-level-out within deployed training rows,3,0.9,0,,unavailable: fewer than 4 training levels
+a5b763bf6834,PET backsheet,hydrolysis,gradient_boosting,leave-one-level-out within deployed training rows,3,0.9,0,,unavailable: fewer than 4 training levels
+a5b763bf6834,PET backsheet,hydrolysis,gaussian_process,leave-one-level-out within deployed training rows,3,0.9,0,,unavailable: fewer than 4 training levels
+a5b763bf6834,PET backsheet,hydrolysis,first_order,leave-one-level-out within deployed training rows,3,0.9,0,,unavailable: fewer than 4 training levels
+a5b763bf6834,PET backsheet,hydrolysis,isotonic,leave-one-level-out within deployed training rows,3,0.9,0,,unavailable: fewer than 4 training levels
+b59a6624dfc6,PET backsheet,oxidation,linear,leave-one-level-out within deployed training rows,3,0.9,0,,unavailable: fewer than 4 training levels
+b59a6624dfc6,PET backsheet,oxidation,power_law,leave-one-level-out within deployed training rows,3,0.9,0,,unavailable: fewer than 4 training levels
+b59a6624dfc6,PET backsheet,oxidation,random_forest,leave-one-level-out within deployed training rows,3,0.9,0,,unavailable: fewer than 4 training levels
+b59a6624dfc6,PET backsheet,oxidation,gradient_boosting,leave-one-level-out within deployed training rows,3,0.9,0,,unavailable: fewer than 4 training levels
+b59a6624dfc6,PET backsheet,oxidation,gaussian_process,leave-one-level-out within deployed training rows,3,0.9,0,,unavailable: fewer than 4 training levels
+b59a6624dfc6,PET backsheet,oxidation,first_order,leave-one-level-out within deployed training rows,3,0.9,0,,unavailable: fewer than 4 training levels
+b59a6624dfc6,PET backsheet,oxidation,isotonic,leave-one-level-out within deployed training rows,3,0.9,0,,unavailable: fewer than 4 training levels
+5156c02fc26e,PET film,ChainScission,linear,leave-one-level-out within deployed training rows,6,0.9,18,0.13669017186991894,ok
+5156c02fc26e,PET film,ChainScission,power_law,leave-one-level-out within deployed training rows,6,0.9,18,0.14157139975678246,ok
+5156c02fc26e,PET film,ChainScission,random_forest,leave-one-level-out within deployed training rows,6,0.9,18,0.12738251775232712,ok
+5156c02fc26e,PET film,ChainScission,gradient_boosting,leave-one-level-out within deployed training rows,6,0.9,18,0.1275460039423968,ok
+5156c02fc26e,PET film,ChainScission,gaussian_process,leave-one-level-out within deployed training rows,6,0.9,18,0.13016687727272758,ok
+5156c02fc26e,PET film,ChainScission,first_order,leave-one-level-out within deployed training rows,6,0.9,18,0.14124942284368336,ok
+5156c02fc26e,PET film,ChainScission,isotonic,leave-one-level-out within deployed training rows,6,0.9,18,0.13938473571428567,ok
+d633830dcf47,PET film,Crystallization,linear,leave-one-level-out within deployed training rows,6,0.9,18,0.006543561411625154,ok
+d633830dcf47,PET film,Crystallization,power_law,leave-one-level-out within deployed training rows,6,0.9,18,0.006222078674995732,ok
+d633830dcf47,PET film,Crystallization,random_forest,leave-one-level-out within deployed training rows,6,0.9,18,0.006603160818180017,ok
+d633830dcf47,PET film,Crystallization,gradient_boosting,leave-one-level-out within deployed training rows,6,0.9,18,0.0066876828395998275,ok
+d633830dcf47,PET film,Crystallization,gaussian_process,leave-one-level-out within deployed training rows,6,0.9,18,0.005819061354548655,ok
+d633830dcf47,PET film,Crystallization,first_order,leave-one-level-out within deployed training rows,6,0.9,18,0.0065483068831374,ok
+d633830dcf47,PET film,Crystallization,isotonic,leave-one-level-out within deployed training rows,6,0.9,18,0.005613533333333334,ok
+7a5d8dce2d03,PET film,FundAbsEdge,linear,leave-one-level-out within deployed training rows,6,0.9,18,39.50177293354946,ok
+7a5d8dce2d03,PET film,FundAbsEdge,power_law,leave-one-level-out within deployed training rows,6,0.9,18,25.190952404106014,ok
+7a5d8dce2d03,PET film,FundAbsEdge,random_forest,leave-one-level-out within deployed training rows,6,0.9,18,33.8533681842857,ok
+7a5d8dce2d03,PET film,FundAbsEdge,gradient_boosting,leave-one-level-out within deployed training rows,6,0.9,18,33.30523032957467,ok
+7a5d8dce2d03,PET film,FundAbsEdge,gaussian_process,leave-one-level-out within deployed training rows,6,0.9,18,21.911195146526126,ok
+7a5d8dce2d03,PET film,FundAbsEdge,first_order,leave-one-level-out within deployed training rows,6,0.9,18,16.81931875919628,ok
+7a5d8dce2d03,PET film,FundAbsEdge,isotonic,leave-one-level-out within deployed training rows,6,0.9,18,28.900297523809513,ok
+fb8ddd8cdff1,PET film,UVStabBleaching,linear,leave-one-level-out within deployed training rows,6,0.9,18,33.91556922906537,ok
+fb8ddd8cdff1,PET film,UVStabBleaching,power_law,leave-one-level-out within deployed training rows,6,0.9,18,19.048271009260674,ok
+fb8ddd8cdff1,PET film,UVStabBleaching,random_forest,leave-one-level-out within deployed training rows,6,0.9,18,32.347527479960235,ok
+fb8ddd8cdff1,PET film,UVStabBleaching,gradient_boosting,leave-one-level-out within deployed training rows,6,0.9,18,31.864810228964302,ok
+fb8ddd8cdff1,PET film,UVStabBleaching,gaussian_process,leave-one-level-out within deployed training rows,6,0.9,18,17.19033244680452,ok
+fb8ddd8cdff1,PET film,UVStabBleaching,first_order,leave-one-level-out within deployed training rows,6,0.9,18,14.433391964332912,ok
+fb8ddd8cdff1,PET film,UVStabBleaching,isotonic,leave-one-level-out within deployed training rows,6,0.9,18,24.594683057142845,ok
+0d82ca998c8d,PET film,YI,linear,leave-one-level-out within deployed training rows,6,0.9,18,0.31773095623987024,ok
+0d82ca998c8d,PET film,YI,power_law,leave-one-level-out within deployed training rows,6,0.9,18,0.19630504581254415,ok
+0d82ca998c8d,PET film,YI,random_forest,leave-one-level-out within deployed training rows,6,0.9,18,0.5190384181096677,ok
+0d82ca998c8d,PET film,YI,gradient_boosting,leave-one-level-out within deployed training rows,6,0.9,18,0.5223729933408807,ok
+0d82ca998c8d,PET film,YI,gaussian_process,leave-one-level-out within deployed training rows,6,0.9,18,0.2926427827869864,ok
+0d82ca998c8d,PET film,YI,first_order,leave-one-level-out within deployed training rows,6,0.9,18,0.3190661848083505,ok
+0d82ca998c8d,PET film,YI,isotonic,leave-one-level-out within deployed training rows,6,0.9,18,0.22599999999999953,ok

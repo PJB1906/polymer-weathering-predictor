@@ -129,6 +129,16 @@ replicate proxy because specimen identities are unknown. All four backsheet prop
 fall below that threshold. PET film same-dose shares are 94–100%, so its warnings depend on
 the held-out scores of the selected model. A near-zero prediction also shows the absolute-error warning.
 
+**Prediction interval and time to threshold.** Inside the training range, the app shows a
+90% conformal interval around the prediction, with its measured leave-one-level-out
+coverage. It also answers "how many hours until this property rises above (or falls below)
+a limit?" The limit can be an absolute value or a change from the predicted start. The
+answer is the first exposure at which the model curve reaches the limit, with an
+earliest/latest band from where the interval edges cross it. Searching beyond the training
+range needs an explicit opt-in, is flagged `OUT OF RANGE`, and has no band. Backsheet models
+have no interval, because three training levels cannot be calibrated, and the app says so.
+These are screening estimates under the published test conditions, not service-life predictions.
+
 ## Individual commands and files
 
 ```powershell
