@@ -16,7 +16,7 @@ repeat readings is as large as the dose effect. Read the
 [actual results, including every benchmark](reports/RESULTS.md) before using a prediction.
 A screening estimate is not a replacement for physical testing.
 The [verification record](reports/VERIFICATION.md) includes the successful fresh-clone
-rebuild and **78 passing tests**.
+rebuild; it records 78 tests, and the suite has since grown to 120 passing tests.
 
 A [one-page summary](docs/PROJECT_SUMMARY.md) and [weathering background](docs/WEATHERING_BACKGROUND.md) give the short version and the domain context.
 
